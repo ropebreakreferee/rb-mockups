@@ -1,0 +1,59 @@
+/* Mockup-only styles. The theme itself is vendored unchanged from rb-design. */
+
+.mw-prose { max-width: 42rem; }
+
+.mock-banner a { text-underline-offset: 0.15em; }
+
+.ad-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 6rem;
+  padding: 1rem;
+  color: var(--bs-secondary-color);
+  text-align: center;
+  background: repeating-linear-gradient(-45deg, transparent 0 0.5rem, var(--bs-tertiary-bg) 0.5rem 1rem);
+  border: 1px dashed var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+.ad-slot-label { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.75rem; }
+body:has(#preview-member:checked) .ad-slot { display: none; }
+.member-only { display: none; }
+body:has(#preview-member:checked) .member-only { display: inline-flex; }
+
+.calendar-type-check { margin-top: 0.3em; }
+.calendar:has(.calendar-type-check[value="weekly"]:not(:checked)) :is([data-type="weekly"], li:has(> [data-type="weekly"])),
+.calendar:has(.calendar-type-check[value="special"]:not(:checked)) :is([data-type="special"], li:has(> [data-type="special"])),
+.calendar:has(.calendar-type-check[value="preshow"]:not(:checked)) :is([data-type="preshow"], li:has(> [data-type="preshow"])) {
+  display: none;
+}
+
+.calendar-legend-inline .calendar-swatch { display: inline-block; vertical-align: -0.1em; }
+
+.stat { font-family: var(--bs-heading-font-family, inherit); }
+.stat-value { font-size: 2.25rem; font-weight: 800; line-height: 1; }
+
+.chart { max-width: 100%; height: auto; }
+.chart text { fill: var(--bs-body-color); font-family: var(--bs-body-font-family); }
+.chart .muted { fill: var(--bs-secondary-color); }
+.chart .grid-line { stroke: var(--bs-border-color); stroke-width: 1; }
+.chart-scroll { overflow-x: auto; }
+
+.fact-table th { width: 11rem; font-weight: 600; }
+.timeline { list-style: none; padding: 0; margin: 0; border-inline-start: 2px solid var(--bs-border-color); }
+.timeline > li { position: relative; padding: 0 0 1.25rem 1.25rem; }
+.timeline > li::before {
+  position: absolute;
+  top: 0.35rem;
+  left: -0.4rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  content: "";
+  background: var(--bs-body-bg);
+  border: 2px solid var(--bs-primary);
+  border-radius: 50%;
+}
+
+.feed-url { font-family: var(--bs-font-monospace); font-size: 0.875rem; word-break: break-all; }
