@@ -1,0 +1,20 @@
+{
+  "name": "rb-mockups",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clickable Phase 1 mockups of RopeBreak.net, built on the rb-design theme",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build:css": "node scripts/build-css.mjs",
+    "build": "node scripts/build-css.mjs && node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/big-shoulders-display": "5.2.5",
+    "bootstrap": "5.3.8",
+    "playwright-core": "^1.64.0",
+    "sass": "1.105.1"
+  }
+}
