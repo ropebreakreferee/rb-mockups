@@ -4,7 +4,9 @@
   "private": true,
   "description": "Clickable Phase 1 mockups of RopeBreak.net, built on the rb-design theme",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build:css": "node scripts/build-css.mjs",
     "build": "node scripts/build-css.mjs && node scripts/build.mjs",
@@ -13,6 +15,7 @@
   },
   "devDependencies": {
     "@fontsource/big-shoulders-display": "5.2.5",
+    "axe-core": "^4.14.1",
     "bootstrap": "5.3.8",
     "playwright-core": "^1.64.0",
     "sass": "1.105.1"

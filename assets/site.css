@@ -35,7 +35,7 @@ body:has(#preview-member:checked) .member-only { display: inline-flex; }
 .stat { font-family: var(--bs-heading-font-family, inherit); }
 .stat-value { font-size: 2.25rem; font-weight: 800; line-height: 1; }
 
-.chart { max-width: 100%; height: auto; }
+.chart { max-width: none; height: auto; }
 .chart text { fill: var(--bs-body-color); font-family: var(--bs-body-font-family); }
 .chart .muted { fill: var(--bs-secondary-color); }
 .chart .grid-line { stroke: var(--bs-border-color); stroke-width: 1; }
@@ -76,3 +76,24 @@ body:has(#preview-member:checked) .member-only { display: inline-flex; }
 .cov-none { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-dasharray: 4 3; }
 .cov-label-none { fill: var(--bs-secondary-color) !important; }
 .fact-table.table-sm th { width: 6.5rem; }
+
+/* Workarounds for rb-design contrast and target-size issues (#12, #14, #15). Remove when fixed upstream. */
+.calendar-event.is-past,
+.calendar-event.is-cancelled,
+.calendar-agenda-item.is-past,
+.calendar-agenda-item.is-cancelled { opacity: 1; }
+.calendar-event.is-past,
+.calendar-agenda-item.is-past { filter: saturate(0.5); }
+.calendar-event.is-cancelled,
+.calendar-agenda-item.is-cancelled { filter: grayscale(0.4); }
+.calendar-event-meta { opacity: 1; }
+.calendar-mini-day.is-outside { opacity: 1; color: var(--bs-secondary-color); }
+.calendar-month .calendar-event,
+.calendar-month .calendar-more { min-height: 1.5rem; display: flex; align-items: center; }
+.cite-marker { min-width: 1.5rem; min-height: 1.5rem; }
+footer .list-unstyled a,
+.mock-banner a,
+.stack-links a { display: inline-block; padding-block: 0.25rem; }
+.card-body > a:not(.btn) { display: inline-block; padding-block: 0.25rem; }
+.calendar-agenda-title { display: inline-block; padding-block: 0.15rem; }
+.form-check-label { display: inline-block; min-height: 1.5rem; padding-block: 0.1rem; }

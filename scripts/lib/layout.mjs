@@ -20,6 +20,15 @@ export function adSlot(label = 'Advertisement') {
   return `<aside class="ad-slot" aria-label="${esc(label)}"><span class="ad-slot-label">Ad placeholder</span><span class="ad-slot-note small">Ads load only with JavaScript. Members never see them.</span></aside>`;
 }
 
+const SCROLL = [
+  ['<div class="table-responsive">', '<div class="table-responsive" tabindex="0" role="region" aria-label="Table, scrolls sideways on small screens">'],
+  ['<div class="chart-scroll">', '<div class="chart-scroll" tabindex="0" role="region" aria-label="Chart, scrolls sideways on small screens">'],
+];
+function enhance(html) {
+  for (const [from, to] of SCROLL) html = html.split(from).join(to);
+  return html.replace(/<pre class="([^"]*overflow-auto[^"]*)">/g, '<pre class="$1" tabindex="0" role="region" aria-label="Code sample, scrolls sideways on small screens">');
+}
+
 export function page({ path, title, description, nav, body, headExtra = '', scripts = [], mainClass = 'container-xxl py-4', wide = false }) {
   const root = rootFor(path);
   const desc = description || 'Broadcast schedules for pro wrestling, with the sources behind every fact.';
@@ -28,7 +37,7 @@ export function page({ path, title, description, nav, body, headExtra = '', scri
     return `<li class="nav-item"><a class="nav-link${active ? ' active' : ''}"${active ? ' aria-current="page"' : ''} href="${root}${n.href}">${n.label}</a></li>`;
   }).join('');
   const scriptTags = scripts.map((s) => `<script src="${root}assets/${s}" defer></script>`).join('\n');
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -47,7 +56,7 @@ ${headExtra}
 </head>
 <body class="d-flex flex-column min-vh-100">
 <a class="visually-hidden-focusable btn btn-primary m-2" href="#main">Skip to content</a>
-<div class="mock-banner text-bg-warning small">
+<div class="mock-banner text-bg-warning small" role="region" aria-label="Mockup notice">
   <div class="container-xxl py-1 d-flex flex-wrap column-gap-3 justify-content-between">
     <span><strong>Mockup.</strong> Sample data, not real schedules. Pretend today is ${esc(longDate(MOCK_TODAY))}.</span>
     <a class="link-dark" href="${root}mockups/">All mockup screens</a>
@@ -110,6 +119,7 @@ ${scriptTags}
 </body>
 </html>
 `;
+  return enhance(html);
 }
 
 export const pageHeader = ({ eyebrow, title, lead }) => `

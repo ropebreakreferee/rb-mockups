@@ -75,7 +75,7 @@ export function weekGridChart(weekStart = mondayOf(MOCK_TODAY), root = './') {
           const same = evs.filter((o) => Math.floor(decimalHour(o.claims.start.map((c) => c.value).sort()[0])) === Math.floor(t));
           const n = same.indexOf(e);
           const cx = left + idx * cellW + 14 + n * 22;
-          return `<a href="${root}event/${e.slug}/"><title>${esc(e.title)}, ${clock12(e.claims.start.map((c) => c.value).sort()[0])} ET</title><circle cx="${cx}" cy="${y + cellH / 2}" r="9" class="fill-${promotions[e.promo].color}"/></a>`;
+          return `<a href="${root}event/${e.slug}/"><title>${esc(e.title)}, ${clock12(e.claims.start.map((c) => c.value).sort()[0])} ET</title><circle cx="${cx}" cy="${y + cellH / 2}" r="12" class="fill-${promotions[e.promo].color}"/></a>`;
         })
         .join('');
       return `<text x="${left - 8}" y="${y + cellH / 2 + 4}" text-anchor="end" font-size="12">${dayName(d).slice(0, 3)} ${d.slice(8)}</text>${cells}${dots}`;

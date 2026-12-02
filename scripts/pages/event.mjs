@@ -2,7 +2,7 @@ import { esc, longDate, clock12, toUtcIso, shortMD, MOCK_TODAY, plural, midDate 
 import { events, changes, bySlug, conflictsOf } from '../../data/events.mjs';
 import { promotions, sourceById, eventTypes } from '../../data/reference.mjs';
 import { cite, citeValue, citeConflict, resetIds } from '../lib/cite.mjs';
-import { page, adSlot, SHOP_URL, rootFor } from '../lib/layout.mjs';
+import { page, SHOP_URL, rootFor } from '../lib/layout.mjs';
 import { cardBuiltChart } from '../lib/charts.mjs';
 import { calPath } from '../lib/calendar.mjs';
 
@@ -205,7 +205,6 @@ ${cancelledAlert}${tbaAlert}${conflictAlert}${staleAlert}
       <p class="small text-secondary">Referee shirts, event posters and more.</p>
       <a class="btn btn-outline-secondary btn-sm" href="${SHOP_URL}" rel="noopener">Visit the shop</a>
     </div></section>
-    ${adSlot('Advertisement beside the event')}
   </div>
 </div>
 </article>`;
