@@ -17,7 +17,7 @@ export const rootFor = (path) => {
 };
 
 export function adSlot(label = 'Advertisement') {
-  return `<aside class="ad-slot" aria-label="${esc(label)}"><span class="ad-slot-label">Ad placeholder</span><span class="ad-slot-note small">Members never see this slot</span></aside>`;
+  return `<aside class="ad-slot" aria-label="${esc(label)}"><span class="ad-slot-label">Ad placeholder</span><span class="ad-slot-note small">Ads load only with JavaScript. Members never see them.</span></aside>`;
 }
 
 export function page({ path, title, description, nav, body, headExtra = '', scripts = [], mainClass = 'container-xxl py-4', wide = false }) {

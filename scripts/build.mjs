@@ -21,7 +21,7 @@ writeFileSync(join(out, '.nojekyll'), '');
 
 let count = 0;
 export function write(path, html) {
-  const file = path === '' ? join(out, 'index.html') : path.endsWith('.html') ? join(out, path) : join(out, path, 'index.html');
+  const file = path === '' ? join(out, 'index.html') : /\.[a-z0-9]+$/i.test(path) ? join(out, path) : join(out, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
   count += 1;
