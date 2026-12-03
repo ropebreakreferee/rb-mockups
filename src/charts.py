@@ -171,3 +171,38 @@ def data_table(head: list[str], rows: list[list[str]]) -> str:
     trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     return (f'<div class="table-responsive"><table class="table table-sm cite-quiet align-middle table-nowrap mb-0">'
             f"<thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>")
+
+
+def lines(xlabels: list[str], series: list[dict], ymax: float, title: str, desc: str,
+          yticks: list[float], height: int = 260) -> str:
+    """Line chart over evenly spaced periods. series = dict(label, kind, values, href).
+    Each point is a link; each line is labeled at its end, so no legend lookup is needed."""
+    tid = uid("t")
+    left, right, top, bottom = 44, 150, 14, 30
+    plot_h = height - top - bottom
+    n = len(xlabels)
+    step = (W - left - right) / (n - 1)
+
+    def xy(i, v):
+        return left + i * step, top + plot_h - v / ymax * plot_h
+
+    out = [f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="{tid} {tid}d" class="chart-svg">'
+           f'<title id="{tid}">{esc(title)}</title><desc id="{tid}d">{esc(desc)}</desc>']
+    for t in yticks:
+        _, y = xy(0, t)
+        out.append(f'<line class="chart-grid" x1="{left}" y1="{y:.1f}" x2="{W - right}" y2="{y:.1f}"/>'
+                   f'<text class="chart-tick" x="{left - 6}" y="{y + 4:.1f}" text-anchor="end">{t:g}</text>')
+    out.append(f'<line class="chart-axis" x1="{left}" y1="{top + plot_h}" x2="{W - right}" y2="{top + plot_h}"/>')
+    for i, lab in enumerate(xlabels):
+        x, _ = xy(i, 0)
+        out.append(f'<text class="chart-tick" x="{x:.1f}" y="{height - 8}" text-anchor="middle">{esc(lab)}</text>')
+    for s in series:
+        pts = [xy(i, v) for i, v in enumerate(s["values"])]
+        out.append(f'<polyline class="mk-line mk-line-{s["kind"]}" points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}"/>')
+        for (x, y), v, lab in zip(pts, s["values"], xlabels):
+            out.append(f'<a href="{s["href"]}"><circle class="mk mk-{s["kind"]}" cx="{x:.1f}" cy="{y:.1f}" r="5">'
+                       f'<title>{esc(s["label"])}, week of {esc(lab)}: {v:g}</title></circle></a>')
+        x, y = pts[-1]
+        out.append(f'<text class="chart-lane" x="{x + 12:.1f}" y="{y + 5:.1f}">{esc(s["label"])} {s["values"][-1]:g}</text>')
+    out.append("</svg>")
+    return "".join(out)

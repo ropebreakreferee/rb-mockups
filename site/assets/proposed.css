@@ -1164,3 +1164,8 @@ a:focus-visible > .mk { stroke: var(--bs-primary); stroke-width: 3; }
 }
 /* Bars that are not a ranking (a distribution): no rank numbers. */
 .chart-bars.is-plain .chart-bars-label::before { content: none; }
+.mk-line { fill: none; stroke-width: 3; stroke-linejoin: round; }
+.mk-line-a { stroke: var(--chart-a); }
+.mk-line-b { stroke: var(--chart-b); }
+.mk-line-c { stroke: var(--chart-c); }
+.mk-line-d { stroke: var(--chart-d); }
