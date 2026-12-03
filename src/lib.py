@@ -235,8 +235,13 @@ def navbar(active: str, q: str = "", member: bool = False) -> str:
 </nav>"""
 
 
-def footer() -> str:
-    return """
+def footer(tip: bool = True) -> str:
+    tipjar = (
+        '<p class="mt-3 mb-0"><a class="tip-jar" href="#!" rel="noopener">Tip jar</a></p>'
+        '<p class="small text-body-secondary mt-1 mb-0">Chip in once. No account, nothing changes on the site.</p>'
+        if tip else ""
+    )
+    return f"""
 <footer class="bg-navy text-cream mt-5 pt-5 pb-6" data-bs-theme="dark">
   <div class="container-xl">
     <div class="row g-4">
@@ -266,9 +271,9 @@ def footer() -> str:
         <h2 class="h6 text-uppercase ls-wide">Support</h2>
         <ul class="list-unstyled small">
           <li><a href="https://shop.ropebreak.net/">Shop</a></li>
-          <li><a href="#!">Tip jar</a></li>
           <li><a href="join.html">Membership</a></li>
         </ul>
+        {tipjar}
       </div>
       <div class="col-6 col-md-2">
         <h2 class="h6 text-uppercase ls-wide">Site</h2>
@@ -297,9 +302,6 @@ def page(
     desc: str = "",
 ) -> tuple[str, str]:
     inner = f'<div class="container-xl py-4">{body}</div>' if container else body
-    tipjar = (
-        '<a class="tip-jar" href="#!" rel="noopener"><span aria-hidden="true">🪙</span>Tip jar</a>' if tip else ""
-    )
     anchor = (
         '<div class="ad-anchor" aria-label="Advertisement"><div class="ad-slot"><span class="ad-slot-label">Advertisement</span>'
         '<span class="ad-slot-size">320×50 anchor (experiment)</span></div></div>'
@@ -331,8 +333,7 @@ def page(
 <main id="main">
 {inner}
 </main>
-{footer()}
-{tipjar}
+{footer(tip)}
 {anchor}
 </body>
 </html>

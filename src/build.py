@@ -23,7 +23,7 @@ INDEX = [
         ("events-week.html", "Calendar · week", "R1", "M3", "Per-service lanes, Time TBA row, now line"),
         ("events-day.html", "Calendar · day", "R1", "M3", "Dec 16: Dynamite + two Collision airings"),
         ("events-agenda.html", "Calendar · agenda", "R1", "M3", "Cited rows, conflict, empty today, honest gap"),
-        ("events-agenda-anchor.html", "Agenda + anchor ad (experiment)", "R8, Ad policy", "M3", "Phone anchor bar; tip jar moves above it"),
+        ("events-agenda-anchor.html", "Agenda + anchor ad (experiment)", "R8, Ad policy", "M3", "Phone anchor bar fixed to the bottom"),
         ("event-past.html", "Event · past weekly show", "R2", "M3", "Broadcasts per service, length conflict, venue give, results, replay"),
         ("event.html", "Event · upcoming, start-time conflict", "R2", "M3", "Full conflict up top, affiliate label"),
         ("event-ppv.html", "Event · PPV, Time TBA", "R2", "M3", "Loud PPV header, HBO Max by date"),

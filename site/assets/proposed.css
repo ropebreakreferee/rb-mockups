@@ -182,7 +182,7 @@
   padding-block: 1.5rem;
 }
 
-/* Anchor bar experiment (phones only). Must not cover the tip jar. */
+/* Anchor bar experiment (phones only). */
 .ad-anchor {
   position: fixed;
   inset-inline: 0;
@@ -206,35 +206,27 @@
     display: block;
   }
 
-  .has-ad-anchor .tip-jar {
-    inset-block-end: calc(66px + env(safe-area-inset-bottom));
-  }
-
   .has-ad-anchor {
     padding-bottom: 66px;
   }
 }
 
 /* ---------------------------------------------------------------------------
- * N4 · Tip jar (small, bottom corner, plain link)
+ * N4 · Tip jar (in the footer's Support column, never floating)
  * ------------------------------------------------------------------------- */
 .tip-jar {
-  position: fixed;
-  inset-inline-end: calc(0.75rem + env(safe-area-inset-right));
-  inset-block-end: calc(0.75rem + env(safe-area-inset-bottom));
-  z-index: 1030;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.35rem 0.7rem;
-  font-size: 0.8125rem;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: var(--bs-navy, #0a1b3d);
+  color: #0a1b3d;
   text-decoration: none;
   background: #d4af37;
   border: 1px solid #b8941f;
   border-radius: var(--bs-border-radius-sm);
-  box-shadow: var(--bs-box-shadow-sm);
 }
 
 .tip-jar:hover,

@@ -283,7 +283,8 @@ def page_components():
 <p class="small text-body-secondary">Reserved size before load, labelled "Advertisement", hatched so it can't be mistaken for content. Without JavaScript the slot is not rendered at all (ads are a progressive enhancement), so the reserved box must be added by the same script, or the space collapses cleanly (Q15).</p>
 
 <h2 class="h4 mt-5" id="n4">N4 · Tip jar</h2>
-<p>The gold button fixed in the bottom-right corner of every page. Plain link to a hosted payment page. Shown to everyone, members included.</p>
+<p>A gold button in the footer's Support column on every public page, not floating. Plain link to a hosted payment page. Shown to everyone, members included.</p>
+<p class="mb-0"><a class="tip-jar" href="#!">Tip jar</a></p>
 
 <h2 class="h4 mt-5" id="n5">N5 · Licensed image and no-image</h2>
 <div class="row g-3" style="max-width: 40rem"><div class="col-6">{img("Example wrestler photo")}</div><div class="col-6">{no_img("JM")}</div></div>

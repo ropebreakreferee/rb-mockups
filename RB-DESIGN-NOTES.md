@@ -53,11 +53,13 @@ Needs from rb-design: final glyph (≈ is a placeholder), colour (warning-subtle
 
 ### N3. Ad slots
 
-`.ad-slot` (reserved size, "Advertisement" label, hatched so it cannot pass for content), `.ad-wrap` spacing, `.ad-slot-rect` for 300×250 on phones, and `.ad-anchor` for the phone anchor-bar experiment (moves the tip jar up so it is never covered). Sizes are placeholders until a provider is chosen. See Q15 for the no-JS reserved-space contradiction.
+`.ad-slot` (reserved size, "Advertisement" label, hatched so it cannot pass for content), `.ad-wrap` spacing, `.ad-slot-rect` for 300×250 on phones, and `.ad-anchor` for the phone anchor-bar experiment. Sizes are placeholders until a provider is chosen. See Q15 for the no-JS reserved-space contradiction.
 
 ### N4. Tip jar
 
-`.tip-jar`: small gold link fixed bottom-right, inside the safe area, shown to everyone including members. Needs a final icon (the mockup uses an emoji) and a decision on whether it hides while the phone keyboard is open.
+`.tip-jar`: a small gold button-style link in the footer's Support column, under Shop and Membership, with one line saying what it is. It does not float or stay fixed on screen. Shown to everyone, members included. Needs a final treatment (gold fill vs. gold outline on the navy footer).
+
+**PRD change needed:** R8 / F65 say "small tip jar link in the bottom corner". The site owner has decided it goes in the footer and does not float, so those lines should read "in the footer".
 
 ### N5. Licensed image and no-image states
 
