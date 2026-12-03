@@ -170,6 +170,8 @@ def month_view() -> str:
                 cls.append("is-weekend")
             if d == TODAY:
                 cls.append("is-today")
+            if grouped(d):
+                cls.append("has-events")
             cur = ' aria-current="date"' if d == TODAY else ""
             days.append(
                 f'<div class="{" ".join(cls)}"><a class="calendar-date" href="events-day.html?date={d}"{cur} '
@@ -211,7 +213,34 @@ def month_view() -> str:
         "TBA: a broadcaster confirmed the date but no source gives a time yet. "
         "Broadcasts appear once a broadcaster lists them, usually about three weeks ahead.</p>"
     )
-    return month + legend
+    return month + legend + month_list()
+
+
+def month_list() -> str:
+    """Phones only: the month's broadcasts as a list, since the chips can't show times or states."""
+    items = []
+    d = date(2026, 12, 1)
+    while d.month == 12:
+        for grp in grouped(d):
+            b = grp[0]
+            if b.start is None:
+                t = '<span class="badge badge-tba">TBA</span>'
+            elif b.conflict_start:
+                t = " / ".join(hm(x, True) for x, _ in b.conflict_start) + ' <span class="badge text-bg-warning">Disputed</span>'
+            else:
+                t = hm(b.start, True)
+            nets = " · ".join(x.network for x in grp)
+            st = ' <span class="badge badge-unlisted">No longer listed</span>' if b.unlisted_by else ""
+            items.append(
+                f'<li class="list-group-item d-flex gap-3{" is-unlisted" if b.unlisted_by else ""}">'
+                f'<span class="stat text-body-secondary" style="min-width: 4.5rem">{d:%a %-d}</span>'
+                f'<span><a href="{b.href}">{esc(b.event)}</a><span class="d-block small text-body-secondary">{t} · {nets}{st}</span></span></li>'
+            )
+        d += timedelta(days=1)
+    return (
+        '<section class="calendar-month-list mt-3" aria-label="Broadcasts this month">'
+        f'<h3 class="h6 text-uppercase ls-wide text-body-secondary">This month</h3><ul class="list-group">{"".join(items)}</ul></section>'
+    )
 
 
 def page_month():
@@ -271,10 +300,18 @@ def timed_chip(b: B, lane: tuple[int, int], tall: bool = False) -> str:
             f' – <time datetime="{iso(b.d, b.end)}">{hm(b.end)}</time>' if b.end is not None else " · length not stated"
         )
     meta = b.network + (f" · no longer listed" if b.unlisted_by else "")
+    plain = f"{b.event} · " + __import__("re").sub(r"<[^>]+>", "", time_txt) + f" · {meta}"
+    if b.end is not None and b.end - b.start < 0.75:
+        c.append("is-short")
+        inner = (f'<span class="calendar-event-title"><time datetime="{iso(b.d, b.start)}">{hm(b.start, True)}</time> · '
+                 f'{esc(b.event.replace("AEW ", ""))} · {esc(meta)}</span>'
+                 f'<span class="visually-hidden"> to {hm(b.end)}</span>')
+    else:
+        inner = (f'<span class="calendar-event-title">{esc(b.event)}</span><span class="calendar-event-time">{time_txt}</span>'
+                 f'<span class="calendar-event-meta">{esc(meta)}</span>')
     return (
-        f'<a href="{b.href}" class="{" ".join(c)}" style="--bs-calendar-start: {start}; --bs-calendar-end: {end};{lane_css}">'
-        f'<span class="calendar-event-title">{esc(b.event)}</span><span class="calendar-event-time">{time_txt}</span>'
-        f'<span class="calendar-event-meta">{esc(meta)}</span></a>'
+        f'<a href="{b.href}" class="{" ".join(c)}" title="{esc(plain)}" style="--bs-calendar-start: {start}; --bs-calendar-end: {end};{lane_css}">'
+        f'{inner}</a>'
     )
 
 
@@ -332,8 +369,10 @@ def timegrid(days: list[date], h0: int, h1: int, label: str, hour_h: str = "") -
 def page_week():
     days = [date(2026, 11, 30) + timedelta(days=i) for i in range(7)]
     grid = timegrid(days, 17, 24, "Week of November 30")
+    hint = ('<p class="small text-body-secondary d-md-none mb-2">The week scrolls sideways; today is Thursday. '
+            'On a phone, <a href="events-day.html">Day</a> or <a href="events-agenda.html">Agenda</a> reads better.</p>')
     body = cal_shell("week", "Nov 30 – Dec 6, 2026", "events-week.html?date=2026-11-23", "events-week.html?date=2026-12-07",
-                     grid, "Broadcast calendar, week of November 30")
+                     hint + grid, "Broadcast calendar, week of November 30")
     body += ad("banner")
     body += coverage_note()
     body += note(
@@ -369,7 +408,7 @@ def agenda_item(grp: list[B]) -> str:
     b = grp[0]
     cls = f"calendar-agenda-item calendar-event-{TYPE_COLOR[b.kind]}" + (" is-unlisted" if b.unlisted_by else "")
     if b.start is None:
-        t = tba()
+        t = tba(b.srcs)
     elif b.conflict_start:
         t = conflict("start time", [(f'<time datetime="{iso(b.d, x)}">{hm(x)} ET</time>', s) for x, s in b.conflict_start])
     else:
@@ -383,9 +422,9 @@ def agenda_item(grp: list[B]) -> str:
         if x.end is not None and x.start is not None:
             length = f' <span class="text-body-secondary">({int(round((x.end - x.start) * 60))} min)</span>'
         nets.append(f'<span><span class="visually-hidden">Network: </span>{val(esc(x.network), x.srcs[:1], "network")}{length}</span>')
-    meta = '<span aria-hidden="true">·</span>'.join(nets)
+    meta = '<span aria-hidden="true"> · </span>'.join(nets)
     if b.city:
-        meta += f'<span aria-hidden="true">·</span><span>{val(esc(b.city), [HBO, AEW_EVENTS], "city")}</span>'
+        meta += f'<span aria-hidden="true"> · </span><span>{val(esc(b.city), [HBO, AEW_EVENTS], "city")}</span>'
     badges = []
     if b.kind == "ppv":
         badges.append(badge_cited("PPV", "text-bg-primary", [AEW_PPV], "event type"))
@@ -464,14 +503,13 @@ def page_home():
       <h2 class="h3 mb-3">Next seven days</h2>
       {tonight}
       <p class="mt-3"><a href="events-agenda.html">Full agenda</a> · <a href="events-month.html">Month</a></p>
-      {ad("banner")}
     </div>
     <div class="col-lg-4">
       <div class="card frame-bracket mb-4">
         <div class="card-header text-marquee fs-5">Next PPV</div>
         <div class="card-body">
           <p class="h4 mb-1"><a href="event-ppv.html">AEW Worlds End</a>{cite([HBO], "event name")}</p>
-          <p class="mb-1">{val("Saturday, Dec 19, 2026", [HBO, AEW_PPV], "date")} · {tba()}</p>
+          <p class="mb-1 d-flex flex-wrap column-gap-2 align-items-baseline">{val("Saturday, Dec 19, 2026", [HBO, AEW_PPV], "date")}{tba([HBO, AEW_PPV])}</p>
           <p class="mb-0 small text-body-secondary">{val("Minneapolis, MN", [HBO, AEW_EVENTS], "city")} · HBO Max</p>
         </div>
       </div>
@@ -493,7 +531,8 @@ def page_home():
       </div>
     </div>
   </div>
-  <div class="mt-4">{coverage_note()}</div>
+  {ad("banner")}
+  <div class="mt-2">{coverage_note()}</div>
   {note("<strong>Home.</strong> The PRD fixes only the ad rule for home (one, below the calendar) and says Tonight (F1) and the countdown (F3) are Maybes, so neither is here. "
         "The 'Next PPV' card is just the next PPV row from the calendar, no countdown. What home must contain is not specified; see notes Q1. "
         "The hero uses the page's one gold ramp and scanlines (rb-design's 'one loudest moment').")}

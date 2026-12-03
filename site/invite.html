@@ -28,8 +28,8 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="events-week.html">Calendar</a></li><li class="nav-item"><a class="nav-link" href="roster.html">Roster</a></li><li class="nav-item"><a class="nav-link" href="titles.html">Titles</a></li><li class="nav-item"><a class="nav-link" href="subscribe.html">Subscribe</a></li></ul>
       <form class="site-search my-2 my-lg-0 me-lg-3" role="search" action="search.html" method="get">
         <label class="visually-hidden" for="q-nav">Search wrestlers, teams, titles, shows</label>
-        <input class="form-control form-control-sm" type="search" id="q-nav" name="q" value="" placeholder="Wrestler, team, title or show" autocomplete="off">
-        <button class="btn btn-sm btn-primary" type="submit" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></button>
+        <input class="form-control" type="search" id="q-nav" name="q" value="" placeholder="Wrestler, team, title or show" autocomplete="off">
+        <button class="btn btn-primary" type="submit" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></button>
       </form>
       <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="signin.html">Sign in</a></li></ul>
     </div>
@@ -43,9 +43,9 @@
 <h1 class="display-6 text-marquee mb-2">You're invited</h1>
 <p>This link was sent to you personally by RopeBreak.net's owner. Create an account with it and you get free membership and a <span class="badge badge-verified">Verified</span> badge, so fans know it's really you.</p>
 <form method="post" action="account.html" class="card frame-bracket"><div class="card-body">
-  <div class="mb-3"><label class="form-label" for="dn">Display name</label><input class="form-control" id="dn" required></div>
-  <div class="mb-3"><label class="form-label" for="iem">Email</label><input class="form-control" type="email" id="iem" required></div>
-  <div class="mb-3"><label class="form-label" for="ipw">Password</label><input class="form-control" type="password" id="ipw" autocomplete="new-password" required></div>
+  <div class="mb-3"><label class="form-label" for="dn">Display name</label><input class="form-control" id="dn" name="display_name" autocomplete="nickname" required></div>
+  <div class="mb-3"><label class="form-label" for="iem">Email</label><input class="form-control" type="email" id="iem" name="email" autocomplete="email" required></div>
+  <div class="mb-3"><label class="form-label" for="ipw">Password</label><input class="form-control" type="password" id="ipw" name="password" autocomplete="new-password" required></div>
   <button class="btn btn-primary w-100" type="submit">Create my account</button>
   <p class="small text-body-secondary mt-2 mb-0">This link works once and expires on [date].</p>
 </div></form>

@@ -79,9 +79,22 @@ def cite(srcs: list[Src] | tuple[Src, ...], field: str = "") -> str:
     )
 
 
+def glue(text: str, marker: str) -> str:
+    """Keep the last word of `text` on the same line as its marker, so a marker never wraps alone."""
+    import re
+
+    if "<" in text:
+        plain = re.sub(r"<[^>]+>", "", text)
+        return f'<span class="text-nowrap">{text}{marker}</span>' if len(plain) <= 24 else text + marker
+    if " " not in text:
+        return f'<span class="text-nowrap">{text}{marker}</span>'
+    head, last = text.rsplit(" ", 1)
+    return f'{head} <span class="text-nowrap">{last}{marker}</span>'
+
+
 def val(text: str, srcs, field: str = "") -> str:
     """A cited value: text then its marker. `text` is raw HTML."""
-    return f'<span class="cite-value">{text}{cite(srcs, field)}</span>'
+    return f'<span class="cite-value">{glue(text, cite(srcs, field))}</span>'
 
 
 def conflict(field: str, values: list[tuple[str, list[Src]]]) -> str:
@@ -90,7 +103,7 @@ def conflict(field: str, values: list[tuple[str, list[Src]]]) -> str:
     for k, (text, srcs) in enumerate(values):
         if k:
             parts.append('<span class="cite-conflict-sep" aria-hidden="true">/</span>')
-        parts.append(f'<span class="cite-conflict-value">{text}{cite(srcs, field)}</span>')
+        parts.append(f'<span class="cite-conflict-value">{glue(text, cite(srcs, field))}</span>')
     return (
         '<span class="cite-conflict"><span class="badge text-bg-warning">Conflict</span>'
         f'<span class="visually-hidden">Sources disagree on the {esc(field)}:</span>{"".join(parts)}</span>'
@@ -105,7 +118,7 @@ def give(agreed: str, agreed_srcs, field: str, finer: str, values: list[tuple[st
         f'<span class="d-block mb-1" role="listitem"><strong>{t}</strong>{cite(ss, finer)}</span>' for t, ss in values
     )
     return (
-        f'<span class="cite-value">{agreed}{cite(agreed_srcs, field)}</span>'
+        f'<span class="cite-value">{glue(agreed, cite(agreed_srcs, field))}</span>'
         f'<span class="cite cite-give"><button type="button" class="cite-give-marker" popovertarget="{i}" '
         f'aria-label="Sources differ on the {esc(finer)}: show values"></button>'
         f'<span class="cite-give-preview" aria-hidden="true"><span class="d-block fw-bold">Sources differ on the {esc(finer)}</span>{prev}</span>'
@@ -127,10 +140,10 @@ def calc(text: str, title: str, inputs_html: str) -> str:
     inputs_html = re.sub(r"<li\b([^>]*)>", r'<span class="d-block">· ', inputs_html)
     inputs_html = re.sub(r"</(p|ul|li)>", "</span>", inputs_html)
     return (
-        f'<span class="calc-value">{text}<button type="button" class="calc-marker" popovertarget="{i}" '
+        f'<span class="cite calc-value">{text}<button type="button" class="calc-marker" popovertarget="{i}" '
         f'aria-label="How {esc(title)} is calculated"></button>'
-        f'<span class="calc-popover" popover id="{i}" role="dialog" aria-labelledby="{i}-t">'
-        f'<span class="calc-head"><span id="{i}-t">Calculated: {esc(title)}</span>'
+        f'<span class="cite-popover calc-popover" popover id="{i}" role="dialog" aria-labelledby="{i}-t">'
+        f'<span class="cite-header"><span class="cite-title" id="{i}-t">Calculated: {esc(title)}</span>'
         f'<button type="button" class="btn-close" popovertarget="{i}" popovertargetaction="hide" aria-label="Close"></button></span>'
         f'<span class="calc-body d-block">{inputs_html}</span></span></span>'
     )
@@ -140,8 +153,14 @@ def badge_cited(label: str, cls: str, srcs, field: str) -> str:
     return f'<span><span class="badge {cls}">{label}</span>{cite(srcs, field)}</span>'
 
 
-def tba() -> str:
-    return '<span class="badge badge-tba">Time TBA</span>'
+def tba(srcs=None) -> str:
+    """Time TBA is on the allowed list of calculated values, so it shows its cited inputs (N7)."""
+    srcs = srcs or [HBO]
+    inputs = (
+        f'<span class="d-block mb-1">A broadcaster lists the date{cite(srcs, "date")}.</span>'
+        '<span class="d-block">No source states a start time yet.</span>'
+    )
+    return calc('<span class="badge badge-tba">Time TBA</span>', "Time TBA", inputs)
 
 
 def ad(kind: str = "banner", note: str = "") -> str:
@@ -161,6 +180,8 @@ def img(label: str, caption: str = "", ratio: str = "4 / 5") -> str:
         '<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
         'via <a href="#!">Wikimedia Commons</a>. Resized by RopeBreak.net.'
     )
+    if "cite-marker" not in cap:
+        cap += cite([COMMONS], "image licence and author")
     return (
         f'<figure class="figure-licensed" style="--img-ratio: {ratio}">'
         f'<div class="img-slot" role="img" aria-label="{esc(label)}"><span>CC image</span></div>'
@@ -226,8 +247,8 @@ def navbar(active: str, q: str = "", member: bool = False) -> str:
       <ul class="navbar-nav me-auto">{items}</ul>
       <form class="site-search my-2 my-lg-0 me-lg-3" role="search" action="search.html" method="get">
         <label class="visually-hidden" for="q-nav">Search wrestlers, teams, titles, shows</label>
-        <input class="form-control form-control-sm" type="search" id="q-nav" name="q" value="{esc(q)}" placeholder="Wrestler, team, title or show" autocomplete="off">
-        <button class="btn btn-sm btn-primary" type="submit" aria-label="Search">{SEARCH_ICON}</button>
+        <input class="form-control" type="search" id="q-nav" name="q" value="{esc(q)}" placeholder="Wrestler, team, title or show" autocomplete="off">
+        <button class="btn btn-primary" type="submit" aria-label="Search">{SEARCH_ICON}</button>
       </form>
       <ul class="navbar-nav"><li class="nav-item">{account}</li></ul>
     </div>

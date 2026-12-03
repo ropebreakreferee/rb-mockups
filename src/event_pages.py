@@ -48,8 +48,8 @@ def page_event_past():
     head = f"""
 {breadcrumb(("Calendar", "events-week.html"), ("AEW", "promotion.html"), ("AEW Dynamite, Dec 2, 2026", ""))}
 <div class="row g-4 align-items-start">
-  <div class="col-md-4 col-lg-3 order-md-2">{no_img("AEW", "16 / 9")}</div>
-  <div class="col-md-8 col-lg-9 order-md-1">
+  <div class="col-md-4 col-lg-3 order-2 lead-media">{no_img("AEW", "16 / 9")}</div>
+  <div class="col-md-8 col-lg-9 order-1">
     <p class="stat small text-uppercase ls-wide text-body-secondary mb-1">AEW · Weekly show · Past</p>
     <h1 class="display-6 mb-2">AEW Dynamite{cite([AEW_EVENT, TBS, CAGE], "event name")}</h1>
     <p class="lead mb-1">{val("Wednesday, December 2, 2026", [AEW_EVENT, TBS, CAGE], "date")}</p>
@@ -60,23 +60,24 @@ def page_event_past():
 
     bc = f"""
 <section class="my-4" aria-labelledby="bc"><h2 class="h3" id="bc">Broadcasts</h2>
-<div class="table-responsive"><table class="table align-middle cite-quiet">
+<div class="table-responsive"><table class="table align-middle cite-quiet table-nowrap">
 <thead><tr><th scope="col">Service</th><th scope="col">Show</th><th scope="col">Start</th><th scope="col">Length</th><th scope="col">First run</th></tr></thead>
 <tbody>
-<tr><th scope="row">{val("TBS", [TBS], "network")}</th><td>{val("AEW Dynamite", [TBS], "show")}</td>
-  <td>{val('<time datetime="2026-12-03T01:00Z">8:00 PM ET</time>', [TBS, HBO], "start time")}</td>
+<tr><th scope="row" class="cell-nowrap">{val("TBS", [TBS], "network")}</th><td>{val("AEW Dynamite", [TBS], "show")}</td>
+  <td class="cell-nowrap">{val('<time datetime="2026-12-03T01:00Z">8:00 PM ET</time>', [TBS, HBO], "start time")}</td>
   <td>{conflict("length", [("120 min", [TBS]), ("3 hours", [AEW_EVENT])])}</td>
   <td>{val("Yes", [TBS], "first run")}</td></tr>
-<tr><th scope="row">{val("TBS", [TBS], "network")}</th><td>{val("AEW Collision", [TBS], "show")}</td>
-  <td>{val('<time datetime="2026-12-03T03:00Z">10:00 PM ET</time>', [TBS], "start time")}</td>
+<tr><th scope="row" class="cell-nowrap">{val("TBS", [TBS], "network")}</th><td>{val("AEW Collision", [TBS], "show")}</td>
+  <td class="cell-nowrap">{val('<time datetime="2026-12-03T03:00Z">10:00 PM ET</time>', [TBS], "start time")}</td>
   <td>{val("60 min", [TBS], "length")}</td><td>{val("Yes", [TBS], "first run")}</td></tr>
-<tr><th scope="row">{val("HBO Max", [HBO], "network")}</th><td>{val("AEW Dynamite", [HBO], "show")}</td>
-  <td>{val('<time datetime="2026-12-03T01:00Z">8:00 PM ET</time>', [HBO], "start time")}</td>
-  <td>{val("Ends 10:15 PM ET", [HBO], "end time")}</td><td class="text-body-secondary small">Not stated</td></tr>
-<tr><th scope="row">{val("HBO Max", [HBO], "network")}</th><td>{val("AEW Collision", [HBO], "show")}</td>
-  <td>{val('<time datetime="2026-12-03T03:00Z">10:00 PM ET</time>', [HBO], "start time")}</td>
-  <td>{val("Ends 11:15 PM ET", [HBO], "end time")}</td><td class="text-body-secondary small">Not stated</td></tr>
+<tr><th scope="row" class="cell-nowrap">{val("HBO Max", [HBO], "network")}</th><td>{val("AEW Dynamite", [HBO], "show")}</td>
+  <td class="cell-nowrap">{val('<time datetime="2026-12-03T01:00Z">8:00 PM ET</time>', [HBO], "start time")}</td>
+  <td>{val("Ends 10:15 PM ET", [HBO], "end time")}</td><td class="small absent">Not stated</td></tr>
+<tr><th scope="row" class="cell-nowrap">{val("HBO Max", [HBO], "network")}</th><td>{val("AEW Collision", [HBO], "show")}</td>
+  <td class="cell-nowrap">{val('<time datetime="2026-12-03T03:00Z">10:00 PM ET</time>', [HBO], "start time")}</td>
+  <td>{val("Ends 11:15 PM ET", [HBO], "end time")}</td><td class="small absent">Not stated</td></tr>
 </tbody></table></div>
+<p class="table-scroll-hint">Scroll the table sideways for more columns.</p>
 <p class="small text-body-secondary">Each service's listing is shown as that service gives it. AEW's event page calls this a three-hour Dynamite; TBS lists two hours of Dynamite and one of Collision. Both are shown.</p>
 </section>"""
 
@@ -126,8 +127,8 @@ def page_event_upcoming():
     body = f"""
 {breadcrumb(("Calendar", "events-week.html"), ("AEW", "promotion.html"), ("AEW Collision, Dec 12, 2026", ""))}
 <div class="row g-4 align-items-start">
-  <div class="col-md-4 col-lg-3 order-md-2">{img("Arena photo for this event", ratio="16 / 9")}</div>
-  <div class="col-md-8 col-lg-9 order-md-1">
+  <div class="col-md-4 col-lg-3 order-2 lead-media">{img("Arena photo for this event", ratio="16 / 9")}</div>
+  <div class="col-md-8 col-lg-9 order-1">
     <p class="stat small text-uppercase ls-wide text-body-secondary mb-1">AEW · Weekly show · Upcoming</p>
     <h1 class="display-6 mb-2">AEW Collision{cite([TNT, AEW_EVENTS], "event name")}</h1>
     <p class="lead mb-2">{val("Saturday, December 12, 2026", [TNT, AEW_EVENTS], "date")}</p>
@@ -139,14 +140,14 @@ def page_event_upcoming():
   </div>
 </div>
 <section class="my-4" aria-labelledby="bc"><h2 class="h3" id="bc">Broadcasts</h2>
-<div class="table-responsive"><table class="table align-middle">
+<div class="table-responsive"><table class="table align-middle table-nowrap">
 <thead><tr><th scope="col">Service</th><th scope="col">Start</th><th scope="col">Length</th><th scope="col">First run</th></tr></thead>
-<tbody><tr><th scope="row">{val("TNT", [TNT, AEW_PREVIEW], "network")}</th>
-<td>{conflict("start time", [("8:00 PM ET", [TNT]), ("7:00 PM ET", [AEW_PREVIEW])])}</td>
+<tbody><tr><th scope="row" class="cell-nowrap">{val("TNT", [TNT, AEW_PREVIEW], "network")}</th>
+<td class="cell-nowrap">{conflict("start time", [("8:00 PM ET", [TNT]), ("7:00 PM ET", [AEW_PREVIEW])])}</td>
 <td>{val("120 min", [TNT], "length")}</td><td>{val("Yes", [TNT], "first run")}</td></tr></tbody></table></div>
 </section>
-{watch_block([watch_row("TNT", "Cable and satellite, as TNT lists it", [TNT, AEW_PREVIEW], "#!"),
-              watch_row("HBO Max", "Streams TNT live, as AEW's preview states", [AEW_PREVIEW], "#!", affiliate=True)])}
+{watch_block([watch_row("HBO Max", "Streams TNT live, as AEW's preview states", [AEW_PREVIEW], "#!", affiliate=True),
+              watch_row("TNT", "Cable and satellite, as TNT lists it", [TNT, AEW_PREVIEW], "#!")])}
 {ad("banner", "After where-to-watch")}
 <section class="my-4" aria-labelledby="ppl"><h2 class="h3" id="ppl">Scheduled to appear</h2>
 {people_list([("Jon Moxley", "wrestler.html"), ("Mara Quinn", "wrestler.html"), ("The Night Shift", "team.html")], [AEW_EVENTS])}
@@ -154,7 +155,7 @@ def page_event_upcoming():
 {ad("banner", "Foot of page")}
 {coverage_note()}
 {note("<strong>Event, upcoming, with a full conflict.</strong> A start time of 7:00 vs 8:00 'differs on the part that matters most', so every value is visible without hovering, high on the page. "
-      "Affiliate placement: HBO Max listed first <em>only if it pays</em>, labelled 'Affiliate link' (N8); here the source order would otherwise put TNT first. "
+      "Affiliate placement: HBO Max listed first <em>only if it pays</em>, labelled 'Affiliate link' (N8); it pays here, so it comes before TNT, which the sources list first. "
       "Is a broadcast row needed per service when only one service is listed? Kept for consistency.")}
 """
     return page("event.html", "AEW Collision — Dec 12, 2026", body, active="events")
@@ -178,8 +179,8 @@ def page_event_ppv():
   <section class="mb-4" aria-labelledby="bc"><h2 class="h3" id="bc">Broadcasts</h2>
   <div class="table-responsive"><table class="table align-middle">
   <thead><tr><th scope="col">Service</th><th scope="col">Date</th><th scope="col">Start</th><th scope="col">Pre-show</th></tr></thead>
-  <tbody><tr><th scope="row">{val("HBO Max", [HBO, AEW_PPV], "service")}</th><td>{val("Sat, Dec 19", [HBO], "date")}</td>
-  <td>{tba()}<div class="small text-body-secondary">No source states a time yet</div></td><td class="small text-body-secondary">None listed yet</td></tr></tbody></table></div>
+  <tbody><tr><th scope="row" class="cell-nowrap">{val("HBO Max", [HBO, AEW_PPV], "service")}</th><td>{val("Sat, Dec 19", [HBO], "date")}</td>
+  <td>{tba()}<div class="small text-body-secondary">No source states a time yet</div></td><td class="small absent">None listed yet</td></tr></tbody></table></div>
   <p class="small text-body-secondary">HBO Max lists this PPV by date. It shows as Time TBA here and as an all-day entry in calendar feeds until a source gives the time.</p>
   </section>
   {watch_block([watch_row("HBO Max", "Pay-per-view purchase, as AEW's PPV page lists it", [AEW_PPV, HBO], "#!", affiliate=True),

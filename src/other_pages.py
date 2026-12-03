@@ -108,7 +108,7 @@ def page_subscribe():
 </div></div></div>"""
 
     later = "".join(
-        f'<li class="list-group-item d-flex justify-content-between"><span>{p}</span><span class="small text-body-secondary">Later</span></li>'
+        f'<li class="list-group-item d-flex justify-content-between align-items-baseline"><span>{p}</span><span class="text-body-secondary">Later</span></li>'
         for p in ["ROH", "WWE", "TNA", "NWA"]
     )
     body = f"""
@@ -146,7 +146,7 @@ def page_subscribe():
     <ul class="list-group list-group-flush small">{later}</ul>
   </div>
 </div>
-{coverage_note()}
+<div class="mt-4">{coverage_note()}</div>
 {note("<strong>Calendar feeds (R3).</strong> No ads (feeds and this setup page are utility; the Ad policy table doesn't list it, Q12). "
       "The <code>webcal://</code> link opens Apple Calendar on iPhone/Mac; Google needs its 'add by URL' flow. "
       "'Copy' buttons need JavaScript, so the address is a read-only field the user can select. "
@@ -160,7 +160,7 @@ def page_subscribe():
 
 def page_coverage():
     def row(src, kind, events, matches, people, reigns, unres):
-        return f"<tr><th scope='row'>{src}</th><td>{kind}</td><td class='stat text-end'>{events}</td><td class='stat text-end'>{matches}</td><td class='stat text-end'>{people}</td><td class='stat text-end'>{reigns}</td><td class='stat text-end'>{unres}</td></tr>"
+        return f"<tr><th scope='row'>{src}</th><td>{kind}</td><td class='stat text-end text-nowrap'>{events}</td><td class='stat text-end text-nowrap'>{matches}</td><td class='stat text-end text-nowrap'>{people}</td><td class='stat text-end text-nowrap'>{reigns}</td><td class='stat text-end text-nowrap'>{unres}</td></tr>"
 
     rows = "".join([
         row('<a href="sources.html">allelitewrestling.com</a>', "Promotion", "[n] / [n]", "[n] / [n]", "[n] / [n]", "[n] / [n]", "[n]"),
@@ -188,6 +188,7 @@ def page_coverage():
 <div class="table-responsive"><table class="table align-middle">
 <thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col" class="text-end">Events</th><th scope="col" class="text-end">Matches</th><th scope="col" class="text-end">People</th><th scope="col" class="text-end">Reigns</th><th scope="col" class="text-end">Unresolved</th></tr></thead>
 <tbody>{rows}</tbody></table></div>
+<p class="table-scroll-hint">Scroll the table sideways for more columns.</p>
 {note("<strong>Coverage (R9, F28).</strong> No ads (Ad policy). Every page's coverage note links here. "
       "R9 asks for 'listed vs on the site' per source and kind, and the gate adds 'unresolved'; the three numbers should sum: listed = on site + unresolved. "
       "The coverage grid chart (promotion × year) is M3b and not shown. Is the corroboration percentage a calculated value that needs to be on the allowed list? (Q6).")}
@@ -212,11 +213,11 @@ def page_sources():
     <p class="lead">Every fact on this site comes from a source we name. Tap the quote mark beside any value to see which sources state it.</p>
     <h2 class="h4">Reading a value</h2>
     <dl class="row">
-      <dt class="col-sm-4">{val("8:00 PM ET", [TBS, HBO], "start time")}</dt><dd class="col-sm-8">Two sources state this value.</dd>
-      <dt class="col-sm-4">{conflict("start time", [("8:00 PM", [TNT]), ("7:00 PM", [AEW_PREVIEW])])}</dt><dd class="col-sm-8">Sources disagree. Every value is shown, in no preferred order.</dd>
-      <dt class="col-sm-4">{give("Ohio", [CAGE, PFDB], "birthplace", "city", [("Cincinnati", [CAGE]), ("Dayton", [PFDB])])}</dt><dd class="col-sm-8">Sources agree on the broad part. The ≈ mark shows where they differ on the detail.</dd>
-      <dt class="col-sm-4">{tba()}</dt><dd class="col-sm-8">A broadcaster confirmed the date; no source gives a time yet.</dd>
-      <dt class="col-sm-4">{calc("95", "days held", "<p class=mb-0>Worked out from the cited start date and today.</p>")}</dt><dd class="col-sm-8">A value we work out from cited ones. f(x) shows the inputs.</dd>
+      <dt class="col-sm-5 col-xl-4">{val("8:00 PM ET", [TBS, HBO], "start time")}</dt><dd class="col-sm-7 col-xl-8">Two sources state this value.</dd>
+      <dt class="col-sm-5 col-xl-4">{conflict("start time", [("8:00 PM", [TNT]), ("7:00 PM", [AEW_PREVIEW])])}</dt><dd class="col-sm-7 col-xl-8">Sources disagree. Every value is shown, in no preferred order.</dd>
+      <dt class="col-sm-5 col-xl-4">{give("Ohio", [CAGE, PFDB], "birthplace", "city", [("Cincinnati", [CAGE]), ("Dayton", [PFDB])])}</dt><dd class="col-sm-7 col-xl-8">Sources agree on the broad part. The ≈ mark shows where they differ on the detail.</dd>
+      <dt class="col-sm-5 col-xl-4">{tba()}</dt><dd class="col-sm-7 col-xl-8">A broadcaster confirmed the date; no source gives a time yet.</dd>
+      <dt class="col-sm-5 col-xl-4">{calc("95", "days held", "<p class=mb-0>Worked out from the cited start date and today.</p>")}</dt><dd class="col-sm-7 col-xl-8">A value we work out from cited ones. f(x) shows the inputs.</dd>
     </dl>
     <h2 class="h4">What we never do</h2>
     <ul><li>Pick one source over another.</li><li>Fill in a fact no source states.</li><li>Rate, rank by opinion or comment on anything.</li><li>Republish what sources write. We link to them.</li></ul>
@@ -265,7 +266,7 @@ def page_components():
 <p class="mb-0">Compare with rb-design's full conflict: {conflict("start time", [("8:00 PM ET", [TNT]), ("7:00 PM ET", [AEW_PREVIEW])])}</p>
 
 <h2 class="h4 mt-5" id="n2">N2 · Calendar states</h2>
-<p><span class="cite-badges">{tba()}<span class="badge badge-unlisted">No longer listed by TNT</span>{badge_cited("Cancelled", "text-bg-danger", [TNT], "cancelled")}{badge_cited("Pre-show", "text-bg-secondary", [AEW_EVENT], "pre-show")}{badge_cited("PPV", "text-bg-primary", [AEW_PPV], "event type")}</span></p>
+<p><span class="cite-badges">{tba()}{badge_cited("No longer listed by TNT", "badge-unlisted", [TNT], "listing status")}{badge_cited("Cancelled", "text-bg-danger", [TNT], "cancelled")}{badge_cited("Pre-show", "text-bg-secondary", [AEW_EVENT], "pre-show")}{badge_cited("PPV", "text-bg-primary", [AEW_PPV], "event type")}</span></p>
 {agenda_demo}
 <p class="small text-body-secondary mt-2">Time-grid chip with no stated length (start only, open fading lower edge):</p>
 <div class="calendar-timegrid" style="--bs-calendar-days: 2; --bs-calendar-day-start: 19; --bs-calendar-day-end: 23;" role="region" aria-label="Start-only example" tabindex="0">
@@ -305,11 +306,11 @@ def page_components():
 <p>Account name <span class="badge badge-verified">Verified</span></p>
 
 <h2 class="h4 mt-5" id="n14">N14 · Qualifier label</h2>
-<p>Height {val("6 ft 4 in", [CAGE], "height")}<span class="q-label">Billed</span> · Injury <span class="q-label">Storyline</span> · Injury <span class="q-label">Real life</span></p>
+<p>Height {val("6 ft 4 in", [CAGE], "height")}<span class="q-label">Billed</span> · Injury {val("[injury]", [AEW_EVENT], "storyline injury")}<span class="q-label">Storyline</span> · Injury {val("[injury]", [CAGE], "real-life injury")}<span class="q-label">Real life</span></p>
 
 <h2 class="h4 mt-5" id="dark">Dark mode check</h2>
 <div data-bs-theme="dark" class="bg-body text-body p-4 border">
-  <p>Born in {give("Ohio", [CAGE, PFDB], "birthplace", "city", [("Cincinnati", [CAGE]), ("Dayton", [PFDB])])} · {tba()} · <span class="badge badge-unlisted">No longer listed by TNT</span> · {calc("95", "days held", "<p class=mb-0>Inputs</p>")}</p>
+  <p>Born in {give("Ohio", [CAGE, PFDB], "birthplace", "city", [("Cincinnati", [CAGE]), ("Dayton", [PFDB])])} · {tba()} · {badge_cited("No longer listed by TNT", "badge-unlisted", [TNT], "listing status")} · {calc("95", "days held", "<p class=mb-0>From the cited start date and today.</p>")}</p>
   {coverage_note()}
   {ad("banner")}
 </div>
@@ -328,7 +329,7 @@ def page_404():
   <p class="text-body-secondary">The link may be wrong, or the record may not exist yet.</p>
   <form class="d-flex gap-2 justify-content-center my-4" role="search" action="search.html" method="get">
     <label class="visually-hidden" for="q404">Search</label>
-    <input class="form-control" style="max-width: 22rem" type="search" id="q404" name="q" placeholder="Wrestler, team, title or show">
+    <input class="form-control" style="max-width: 22rem" type="search" id="q404" name="q" placeholder="Wrestler, title or show">
     <button class="btn btn-primary" type="submit">Search</button>
   </form>
   <p><a href="events-week.html">Calendar</a> · <a href="roster.html">Roster</a> · <a href="titles.html">Titles</a></p>
@@ -381,14 +382,15 @@ def page_signin():
 <div class="row justify-content-center"><div class="col-md-6 col-lg-4">
 <h1 class="h2 mb-3">Sign in</h1>
 <form method="post" action="account.html">
-  <div class="mb-3"><label class="form-label" for="em">Email</label><input class="form-control" type="email" id="em" autocomplete="email" required></div>
-  <div class="mb-3"><label class="form-label" for="pw">Password</label><input class="form-control" type="password" id="pw" autocomplete="current-password" required></div>
+  <div class="mb-3"><label class="form-label" for="em">Email</label><input class="form-control" type="email" id="em" name="email" autocomplete="email" required></div>
+  <div class="mb-3"><label class="form-label" for="pw">Password</label><input class="form-control" type="password" id="pw" name="password" autocomplete="current-password" required></div>
   <button class="btn btn-primary w-100" type="submit">Sign in</button>
 </form>
 <p class="small mt-3"><a href="#!">Forgot your password?</a> · <a href="join.html">Become a member</a></p>
 </div></div>
 {note("<strong>Sign in (M9).</strong> Email and push are trashed for good, so password reset can't be an emailed link. How does a member recover an account? Big open question (Q18). "
-      "Passkeys would avoid passwords but need JavaScript (WebAuthn), conflicting with the no-JS baseline.")}
+      "Passkeys would avoid passwords but need JavaScript (WebAuthn), conflicting with the no-JS baseline. "
+      "The tip jar is left out of the footer here, as on the paywall: should it show (Q20)?")}
 """
     return page("signin.html", "Sign in", body, ads=False, tip=False)
 
@@ -419,9 +421,9 @@ def page_invite():
 <h1 class="display-6 text-marquee mb-2">You're invited</h1>
 <p>This link was sent to you personally by RopeBreak.net's owner. Create an account with it and you get free membership and a <span class="badge badge-verified">Verified</span> badge, so fans know it's really you.</p>
 <form method="post" action="account.html" class="card frame-bracket"><div class="card-body">
-  <div class="mb-3"><label class="form-label" for="dn">Display name</label><input class="form-control" id="dn" required></div>
-  <div class="mb-3"><label class="form-label" for="iem">Email</label><input class="form-control" type="email" id="iem" required></div>
-  <div class="mb-3"><label class="form-label" for="ipw">Password</label><input class="form-control" type="password" id="ipw" autocomplete="new-password" required></div>
+  <div class="mb-3"><label class="form-label" for="dn">Display name</label><input class="form-control" id="dn" name="display_name" autocomplete="nickname" required></div>
+  <div class="mb-3"><label class="form-label" for="iem">Email</label><input class="form-control" type="email" id="iem" name="email" autocomplete="email" required></div>
+  <div class="mb-3"><label class="form-label" for="ipw">Password</label><input class="form-control" type="password" id="ipw" name="password" autocomplete="new-password" required></div>
   <button class="btn btn-primary w-100" type="submit">Create my account</button>
   <p class="small text-body-secondary mt-2 mb-0">This link works once and expires on [date].</p>
 </div></form>

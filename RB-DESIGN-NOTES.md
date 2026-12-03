@@ -35,6 +35,8 @@ Proposal (`.cite-give`, `.cite-give-marker`, `.cite-give-preview`):
 - A ≈ glyph in a dashed warning-tinted box, 24×24 hit area, after the value's normal cite marker.
 - Hover and focus show a CSS-only preview listing each finer value and its sources.
 - Click/tap opens a `.cite-popover` (Popover API) with each finer value and its own cite marker. The wrapper also carries `.cite` so rb-design's popover, phone-sheet and fallback styles apply.
+- The hover preview is anchored to its own marker (`anchor-scope` + `position-try-fallbacks: flip-inline`), so it flips left near the right edge and never widens the page. It is clamped to `100vw - 2rem` where anchor positioning is missing.
+- Phones (under 576px) get no hover preview: a tap opens the bottom sheet, which has room. The review found the preview running off a 390px screen.
 - Without the Popover API: should fall back to inline text like `.cite` does ("city: Cincinnati (Cagematch); Dayton (ProFightDB)"). Not built in the proposal.
 
 Needs from rb-design: final glyph (≈ is a placeholder), colour (warning-subtle may read as too alarming for something meant to be "discovered, not put in the reader's face"), the no-Popover fallback, forced-colours check, and the rule for where it sits relative to the cite marker.
@@ -50,10 +52,24 @@ Needs from rb-design: final glyph (≈ is a placeholder), colour (warning-subtle
 | Cancelled (only on an explicit source claim) | rb-design's `.is-cancelled` + cited `Cancelled` badge; event stays on its day | Agenda |
 | Pre-show | Existing `Pre-show` badge with citation; own colour (secondary) | Agenda |
 | Grouped services | One chip/row per event and start time, services listed (`TBS · HBO Max`), each service's own end time in the meta line (Q3) | All views |
+| Short broadcast (under 45 min) | `.is-short`: one line, "11p · Collision · TBS". The three-line chip lost its time and network at 30 minutes | Week, day |
+
+Phones also need rules rb-design doesn't have:
+
+- **Month view under 576px.** rb-design's chips shrink to 5px bars that hide the time, the disputed `*`, TBA and "no longer listed", which breaks "conflicts always visible". Proposal: the grid keeps a dot per day with broadcasts, and a list below it (`.calendar-month-list`) gives every broadcast with its time and state.
+- **Agenda under 26rem.** Badges wrap under the row instead of squeezing the title into a narrow column (container query on `calendar-agenda`).
+- **Week view on phones.** Only Mon–Wed fit; the grid scrolls sideways and today starts off screen. Without JavaScript it can't scroll to today, so the mockup says so and links to Day and Agenda. rb-design could start the week at today on phones (server side), or the site could default phones to Agenda.
 
 ### N3. Ad slots
 
 `.ad-slot` (reserved size, "Advertisement" label, hatched so it cannot pass for content), `.ad-wrap` spacing, `.ad-slot-rect` for 300×250 on phones, and `.ad-anchor` for the phone anchor-bar experiment. Sizes are placeholders until a provider is chosen. See Q15 for the no-JS reserved-space contradiction.
+
+Rules the review added:
+
+- **A slot must be at least its creative's size.** At 320 the page gutters left 296px for a 320×100 ad. On phones the slot now runs edge to edge (`.ad-wrap { margin-inline: calc(50% - 50vw) }`); the anchor bar has no side padding.
+- **A 728×90 slot can't sit in an 8-column layout.** At 1024 home's 8/12 column is 661px wide. Leaderboards go in full-width rows; home's moved below the two columns.
+- **The hatching must survive dark mode.** It is now drawn with `color-mix()` from the text colour, so it stays visible on both themes.
+- **With the anchor bar, `scroll-padding-bottom`** keeps keyboard focus from landing under it.
 
 ### N4. Tip jar
 
@@ -64,8 +80,10 @@ Needs from rb-design: final glyph (≈ is a placeholder), colour (warning-subtle
 ### N5. Licensed image and no-image states
 
 - `.figure-licensed`: image with licence or public-domain status, author and source link **beside it** (R6, information policy). The licence/author are themselves claims, so the caption carries a cite marker.
-- `.img-none`: deliberate empty state with initials and "No licensed image". About half the roster starts without a photo, so this must look designed, not broken.
-- Needs: crop rules (portrait 4:5 for people, 16:9 for events, 1:1 for teams), and the short-attribution form for grid tiles (Q10).
+- `.img-none`: deliberate empty state with initials and "No licensed image". About half the roster starts without a photo, so this must look designed, not broken. The first version (dashed border, initials in the border colour) read as an empty slot; it now has a filled background, a solid border and gold initials.
+- On phones a lead image is capped at 40% of the screen height (`.lead-media`), so the name and facts stay on the first screen. On event pages the image comes after the name on phones.
+- Every licence caption carries its own citation, roster and match tiles included, and links the licence.
+- Needs: crop rules (portrait 4:5 for people, 16:9 for events and titles, 1:1 for teams), and the short-attribution form for grid tiles (Q10).
 
 ### N6. Coverage note
 
@@ -75,17 +93,23 @@ Needs from rb-design: final glyph (≈ is a placeholder), colour (warning-subtle
 
 The PRD requires every calculated value (reign length, Time TBA, times in the viewer's zone, agreement markers…) to "show the cited inputs it comes from". rb-design has nothing for this. Proposal: `.calc-value` + `.calc-marker` ("f(x)") opening a popover that lists the inputs. Needs a better glyph and wording that a fan understands.
 
+The popover must be an rb-design `.cite-popover` inside a `.cite` wrapper, not a popover of its own. The first version centred itself on screen, had no phone bottom sheet and picked up the monospace, right-aligned type of the table cell it sat in. Reusing `.cite-popover` gives it the anchoring, the type reset and the sheet; only its accent colour differs.
+
+**Time TBA** is on the allowed list of calculated values, so its badge carries f(x) too: "A broadcaster lists the date [cite]. No source states a start time yet."
+
 ### N8. Where to watch, affiliates
 
 `.watch-list` rows (service, detail, action) and `.badge-affiliate` ("Affiliate link"). Paying affiliates are listed first and labelled; every service a source names is listed. The primary button style goes to affiliate rows only, which is a design call (it may read as favouring a service: Q-adjacent, see Q21).
 
 ### N9. Roster grid
 
-`.roster-grid` / `.roster-tile`: responsive photo grid with stretched links. Mix of licensed photos and `.img-none` tiles.
+`.roster-grid` / `.roster-tile`: responsive photo grid with stretched links. Mix of licensed photos and `.img-none` tiles. Two columns at any phone width (`minmax(min(9.5rem, calc(50% - .5rem)), 1fr)`); a fixed 9.5rem minimum dropped a 320 phone to one 430px-tall tile per row. Name above credit, so names line up across a row whether or not a tile has a photo.
 
 ### N10. Site header with search
 
 Search on every public page (R13). The showcase navbar has a search form but no pattern for: search inside the collapsed phone menu (mockups put it there, so phones need two taps to search), a search icon button, and the result page's grouped list with "matched alias" (`.result-alias` with `<mark>`). Consider a search field that stays visible on phones.
+
+Below `lg` the search field must be 16px with a 44px button: the `form-control-sm` version was 14px, which makes iOS zoom in when it's tapped. The menu toggler and menu links are 44px tall.
 
 ### N11. Filter form in the URL
 
@@ -106,6 +130,16 @@ Search on every public page (R13). The showcase navbar has a search form but no 
 ### N15. Things rb-design will need soon after the MVP
 
 Not mocked, but on the M3b roadmap and dependent on rb-design: chart styles and colour tokens for server-rendered SVG charts in light and dark (TR6), share-card templates (F51; marketing's "Card rules" already exist), freshness labels (F27), and the conflict explorer list (F24).
+
+### N16. Layout rules the review turned up
+
+From the review at six screen sizes (320 to 1920):
+
+- **Footer at the bottom of short pages.** `body` is a flex column with `min-height: 100dvh`; `main` grows. Short pages left a cream band under the footer at 1440 and up.
+- **44px controls on phones.** Bootstrap's 38px buttons and fields are under Apple's 44px; radios and checkboxes get a 44px row. Citation markers already meet the 24px floor through rb-design's `::after` hit area.
+- **Wide data tables on phones.** Values stay on one line (`.table-nowrap`) and the table scrolls, with a one-line hint (`.table-scroll-hint`). Letting cells wrap broke "8:00 PM ET" over three lines and lengths letter by letter. `.table-responsive` must be `position: relative`, or screen-reader-only text inside it escapes the clip and widens the page.
+- **A marker never wraps alone.** The value's last word and its citation marker share a no-wrap span.
+- **"Not stated" and "None" look absent, not like links** (`.absent`: italic, secondary colour).
 
 ## Q — unclear or undecided
 
@@ -141,7 +175,11 @@ Not mocked, but on the M3b roadmap and dependent on rb-design: chart styles and 
 - **Q12. Ads on pages the policy table doesn't list:** search with no results, calendar feeds page, How sources work, offline page. Mockups show none on these.
 - **Q15. No-JS reserved space.** "Ads load only with JavaScript; without it the page has no ads" vs "every ad slot has its space reserved before the ad loads". Reserving in the HTML leaves an empty hatched box for no-JS visitors. Proposal: the slot is in the HTML but collapsed (`display: none`) until a tiny inline class flips it on before first paint, which is itself JS. Needs engineering + design agreement.
 - **Q21. Affiliate emphasis.** Placing paying affiliates first is decided; giving them the filled primary button as well is not. Mockup does both; may be too much.
-- **Q20. Tip jar on the paywall page** and sign-in page: shown or not? Mockups hide it on both.
+- **Q20. Tip jar on the paywall page** and sign-in page: shown or not? Mockups hide it on both, and both pages' notes ask.
+
+**Citations**
+
+- **Q23. Calendar chips and search results have no citation markers.** Agenda rows cite every field; month, week and day chips (no room) and search result lines ("Wrestler · AEW", "portrayed by Jon Moxley") do not. Is a chip or a result line exempt because it links to a page where every field is cited, or does it need a marker?
 
 **Feeds**
 

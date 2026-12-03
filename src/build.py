@@ -69,7 +69,7 @@ def index_page():
             for f, t, r, m, d in items
         )
         groups.append(
-            f'<h2 class="h4 mt-4">{esc(g)}</h2><div class="table-responsive"><table class="table table-sm align-middle">'
+            f'<h2 class="h4 mt-4">{esc(g)}</h2><div class="table-responsive"><table class="table table-sm align-middle mk-index">'
             f'<thead><tr><th scope="col">Screen</th><th scope="col">Req.</th><th scope="col">Milestone</th><th scope="col">Shows</th></tr></thead>'
             f"<tbody>{rows}</tbody></table></div>"
         )

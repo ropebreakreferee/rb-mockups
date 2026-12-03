@@ -63,7 +63,7 @@
   z-index: 1070;
   display: none;
   width: max-content;
-  max-width: 18rem;
+  max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.5rem 0.75rem;
   font-size: 0.8125rem;
   font-weight: 400;
@@ -98,6 +98,34 @@
 
 .cite-give:has([popover]:popover-open) .cite-give-preview {
   display: none;
+}
+
+/* Keep the preview on screen: anchor it to its own marker and flip it to the
+ * left when it would run off the right edge. */
+@supports (position-try-fallbacks: flip-inline) and (anchor-scope: all) {
+  .cite-give {
+    anchor-scope: --give;
+  }
+
+  .cite-give-marker {
+    anchor-name: --give;
+  }
+
+  .cite-give-preview {
+    position: fixed;
+    inset: auto;
+    margin-block-start: 0.25rem;
+    position-anchor: --give;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  }
+}
+
+/* Phones: no hover preview. A tap opens the bottom sheet, which has room. */
+@media (max-width: 575.98px) {
+  .cite-give .cite-give-preview {
+    display: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -136,6 +164,57 @@
   mask-image: linear-gradient(180deg, #000 70%, transparent);
 }
 
+/* Short broadcasts (under 45 minutes) in the time grid: one line, all of it. */
+.calendar-column .calendar-event.is-short {
+  justify-content: center;
+  padding-block: 0;
+}
+
+.calendar-column .calendar-event.is-short .calendar-event-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Month view on phones: the chips are too small to read or tap, so the grid
+ * keeps only a dot per day with broadcasts, and a list below it carries every
+ * time, disputed marker and status. */
+.calendar-month-list {
+  display: none;
+}
+
+@media (max-width: 575.98px) {
+  .calendar-month .calendar-events {
+    display: none;
+  }
+
+  .calendar-day.has-events .calendar-date::after {
+    display: block;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin: 0.125rem auto 0;
+    content: "";
+    background: var(--bs-primary);
+    border-radius: 50%;
+  }
+
+  .calendar-month-list {
+    display: block;
+  }
+}
+
+/* Calendar agenda on very narrow screens: badges wrap under the row instead of
+ * squeezing the title into a narrow column. */
+@container calendar-agenda (width < 26rem) {
+  .calendar-agenda-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendar-agenda-item > .cite-badges {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * N3 · Ad slots (reserved space, labelled, unlike content)
  * ------------------------------------------------------------------------- */
@@ -149,7 +228,9 @@
   margin-inline: auto;
   padding: 0.5rem;
   color: var(--bs-secondary-color);
-  background: repeating-linear-gradient(45deg, var(--bs-tertiary-bg) 0 10px, var(--bs-secondary-bg) 10px 20px);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 10px, color-mix(in srgb, var(--bs-body-color) 9%, transparent) 10px 20px),
+    var(--bs-tertiary-bg);
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-sm);
 }
@@ -176,6 +257,17 @@
     --ad-h: 250px;
     --ad-w: 300px;
   }
+
+  /* A 320-wide ad does not fit inside the page gutters of a 320 phone, so the
+   * slot runs edge to edge (phones only; columns are full width here). */
+  .ad-wrap {
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .ad-wrap .ad-slot {
+    border-inline: 0;
+    border-radius: 0;
+  }
 }
 
 .ad-wrap {
@@ -189,7 +281,7 @@
   inset-block-end: 0;
   z-index: 1020;
   display: none;
-  padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+  padding: 0.25rem 0 calc(0.25rem + env(safe-area-inset-bottom));
   background: var(--bs-body-bg);
   border-top: 1px solid var(--bs-border-color);
 }
@@ -199,6 +291,7 @@
   --ad-h: 50px;
 
   min-height: 50px;
+  padding-block: 0;
 }
 
 @media (max-width: 767.98px) {
@@ -208,6 +301,11 @@
 
   .has-ad-anchor {
     padding-bottom: 66px;
+  }
+
+  /* Keyboard focus and in-page links never land under the bar. */
+  html:has(> .has-ad-anchor) {
+    scroll-padding-bottom: 66px;
   }
 }
 
@@ -280,18 +378,30 @@
   font-size: 0.75rem;
   color: var(--bs-secondary-color);
   text-align: center;
-  background: var(--bs-body-bg);
-  border: 1px dashed var(--bs-border-color);
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--bs-primary) 14%, transparent), transparent 60%),
+    var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-sm);
 }
 
 .img-none .initials {
   display: block;
+  margin-bottom: 0.25rem;
   font-family: var(--bs-font-display, sans-serif);
   font-size: 2rem;
   font-weight: 800;
   line-height: 1;
-  color: var(--bs-border-color);
+  color: var(--bs-primary-text-emphasis);
+}
+
+/* Phones: a lead image never fills the first screen. */
+@media (max-width: 575.98px) {
+  .lead-media .figure-licensed .img-slot,
+  .lead-media .img-none {
+    width: 100%;
+    max-height: 40vh;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -351,31 +461,16 @@
   border-color: var(--bs-primary);
 }
 
-.calc-popover {
-  width: min(22rem, 92vw);
-  padding: 0;
-  margin: auto;
-  color: var(--bs-body-color);
-  background: var(--bs-body-bg);
-  border: 1px solid var(--bs-border-color);
-  border-top: 3px solid var(--bs-secondary-color);
-  border-radius: var(--bs-border-radius);
-  box-shadow: var(--bs-box-shadow);
-}
+/* The popover is an rb-design .cite-popover (same anchoring, type reset and
+ * phone bottom sheet); only its accent and body differ. */
+.calc-value.cite {
+  --bs-cite-accent: var(--bs-secondary-color);
 
-.calc-popover .calc-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  align-items: center;
-  padding: 0.5rem 0.75rem;
-  font-weight: 700;
-  border-bottom: 1px solid var(--bs-border-color);
+  white-space: nowrap;
 }
 
 .calc-popover .calc-body {
-  padding: 0.5rem 0.75rem 0.75rem;
-  font-size: 0.875rem;
+  padding: 0.5rem 0.875rem 0.75rem;
 }
 
 /* ---------------------------------------------------------------------------
@@ -413,7 +508,7 @@
  * ------------------------------------------------------------------------- */
 .roster-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, calc(50% - 0.5rem)), 1fr));
   gap: 1rem;
   padding: 0;
   margin: 0;
@@ -422,6 +517,26 @@
 
 .roster-tile {
   position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Name first, credit under it, so names line up across a row. */
+.roster-tile a.stretched {
+  order: 1;
+  margin-top: 0.35rem;
+}
+
+.roster-tile .figure-licensed {
+  display: contents;
+}
+
+/* The credit's links stay clickable above the tile's stretched link. */
+.roster-tile .figure-licensed figcaption {
+  position: relative;
+  z-index: 1;
+  order: 2;
+  margin-top: 0.1rem;
 }
 
 .roster-tile a.stretched {
@@ -451,6 +566,34 @@
 
 .site-search .form-control {
   min-width: 0;
+}
+
+@media (min-width: 992px) {
+  .site-search .form-control {
+    min-height: 0;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .site-search .btn {
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .site-search .btn {
+    min-width: 44px;
+  }
+
+  .site-nav .navbar-toggler {
+    min-height: 44px;
+  }
+
+  .site-nav .navbar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 .result-alias {
@@ -544,4 +687,99 @@
   vertical-align: 0.1em;
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-sm);
+}
+
+/* ---------------------------------------------------------------------------
+ * N16 · Page layout fixes the mockups needed
+ * ------------------------------------------------------------------------- */
+
+/* Footer sits at the bottom of short pages instead of leaving a band below it. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+body > main {
+  flex: 1 0 auto;
+}
+
+/* Phones: 44px controls everywhere (WCAG 2.5.5 / Apple HIG). */
+@media (max-width: 767.98px) {
+  .form-control,
+  .form-select,
+  .btn:not(.btn-close, .cite-marker) {
+    min-height: 44px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .form-check {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .form-check .form-check-input {
+    float: none;
+    margin: 0;
+  }
+
+  .form-check-inline .form-check-input {
+    margin: 0;
+  }
+}
+
+/* Wide tables on phones: a one-line hint that they scroll sideways. */
+.table-scroll-hint {
+  display: none;
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+@media (max-width: 575.98px) {
+  .table-scroll-hint {
+    display: block;
+  }
+}
+
+/* Values that must not break mid-value inside table cells. */
+.cell-nowrap,
+.cell-nowrap .cite-value {
+  white-space: nowrap;
+}
+
+/* "Not stated" / "None": quiet, but not link-coloured. */
+.absent {
+  font-style: italic;
+  color: var(--bs-secondary-color);
+}
+
+/* Screen-reader-only text inside a scrolling table is absolutely positioned;
+ * without a positioned scroll box it escapes the clip and widens the page. */
+.table-responsive {
+  position: relative;
+}
+
+/* Data tables on phones: values stay on one line and the table scrolls
+ * sideways (with .table-scroll-hint) instead of breaking values letter by
+ * letter. Spanning rows (gaps, conflicts) and .cell-wrap still wrap. */
+.table-nowrap :is(th, td):not([colspan], .cell-wrap),
+.table-nowrap :is(th, td):not([colspan], .cell-wrap) :is(.cite-value, .cite-conflict, .cite-conflict-value) {
+  white-space: nowrap;
+}
+
+.table-nowrap :is(th, td):not([colspan], .cell-wrap) :is(.cite-conflict, .cite-conflict-value) {
+  flex-wrap: nowrap;
+}
+
+.table-nowrap .cell-wrap {
+  min-width: 10rem;
+  white-space: normal;
 }
