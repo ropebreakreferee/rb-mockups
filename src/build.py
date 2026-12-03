@@ -65,7 +65,7 @@ def index_page():
     groups = []
     for g, items in INDEX:
         rows = "".join(
-            f'<tr><td><a href="{f}">{esc(t)}</a></td><td class="small">{r}</td><td class="small stat">{m}</td><td class="small">{esc(d)}</td></tr>'
+            f'<tr><td><a href="{f}">{esc(t)}</a></td><td class="small" data-label="Req.">{r}</td><td class="small stat" data-label="Milestone">{m}</td><td class="small">{esc(d)}</td></tr>'
             for f, t, r, m, d in items
         )
         groups.append(

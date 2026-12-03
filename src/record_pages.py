@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from event_pages import breadcrumb, facts
 from lib import (AEW_RESULTS, AEW_ROSTER, AEW_TITLES, CAGE, COMMONS, PFDB, TBS, TNT, HBO, ad, calc, cite,
-                 conflict, coverage_note, esc, give, img, no_img, note, page, val)
+                 conflict, coverage_note, esc, give, glue, img, no_img, note, page, val)
 
 
 def q(label: str) -> str:
@@ -31,7 +31,7 @@ def page_wrestler():
     )
     reigns = "".join(
         f'<tr><td><a href="title.html">AEW World Championship</a></td><td>{val(a, [AEW_TITLES, CAGE], "won")}</td>'
-        f'<td>{val(b, [AEW_TITLES, CAGE], "lost")}</td><td class="stat">{calc(c, "reign length", f"<p class=mb-1>From the cited start and end dates:</p><ul class=mb-0><li>Won {a}</li><li>Lost {b}</li></ul>")}</td></tr>'
+        f'<td>{val(b, [AEW_TITLES, CAGE], "lost")}</td><td class="stat">{calc(c, "reign length", f"<p class=mb-1>From the cited start and end dates:</p><ul class=mb-0><li>Won {val(a, [AEW_TITLES, CAGE], 'won')}</li><li>Lost {val(b, [AEW_TITLES, CAGE], 'lost')}</li></ul>")}</td></tr>'
         for a, b, c in [("[date]", "[date]", "[n]"), ("[date]", "[date]", "[n]")]
     )
     matches = "".join(
@@ -62,7 +62,7 @@ def page_wrestler():
 </div>
 {ad("banner", "After the first section")}
 <section class="my-4" aria-labelledby="titles"><h2 class="h3" id="titles">Title reigns</h2>
-<div class="table-responsive"><table class="table table-sm cite-quiet align-middle">
+<div class="table-responsive"><table class="table table-sm cite-quiet align-middle table-nowrap">
 <thead><tr><th scope="col">Title</th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col">Days</th></tr></thead>
 <tbody>{reigns}</tbody></table></div></section>
 <section class="my-4" aria-labelledby="matches"><h2 class="h3" id="matches">AEW matches</h2>
@@ -91,9 +91,9 @@ def page_character():
 <p class="stat small text-uppercase ls-wide text-body-secondary mb-1">Character</p>
 <h1 class="display-6 mb-3">Dean Ambrose{cite([CAGE], "character name")}</h1>
 <section class="mb-4" aria-labelledby="portrayed"><h2 class="h4" id="portrayed">Portrayed by</h2>
-<div class="table-responsive"><table class="table align-middle">
+<div class="table-responsive"><table class="table align-middle table-nowrap">
 <thead><tr><th scope="col">Performer</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Promotions</th></tr></thead>
-<tbody><tr><td><a href="wrestler.html">Jon Moxley</a>{cite([CAGE], "portrayed by")}</td><td>{val("2011", [CAGE], "from")}</td><td>{val("2019", [CAGE], "to")}</td>
+<tbody><tr><td>{glue('<a href="wrestler.html">Jon Moxley</a>', cite([CAGE], "portrayed by"))}</td><td>{val("2011", [CAGE], "from")}</td><td>{val("2019", [CAGE], "to")}</td>
 <td>WWE <span class="small text-body-secondary">(not covered yet)</span>{cite([CAGE], "promotion")}</td></tr></tbody></table></div></section>
 <p class="small text-body-secondary">No AEW matches are recorded under this name. Promotions RopeBreak.net does not cover yet have no pages of their own.</p>
 {ad("banner")}
@@ -120,7 +120,7 @@ def page_team():
     body = f"""
 {breadcrumb(("Roster", "roster.html"), ("The Night Shift", ""))}
 <div class="row g-4">
-  <div class="col-sm-5 col-md-4 col-lg-3 lead-media">{no_img("NS", "1 / 1")}</div>
+  <div class="col-sm-5 col-md-4 col-lg-3 lead-media lead-media-sm">{no_img("NS", "1 / 1")}</div>
   <div class="col-sm-7 col-md-8 col-lg-9">
     <p class="stat small text-uppercase ls-wide text-body-secondary mb-1">Faction · AEW</p>
     <h1 class="display-5 text-marquee mb-3">The Night Shift{cite([AEW_ROSTER, CAGE], "name")}</h1>
@@ -184,18 +184,18 @@ def page_roster():
 
 def page_titles():
     rows = "".join(
-        f'<tr><td><a href="title.html">{t}</a>{cite([AEW_TITLES, CAGE], "title")}</td><td>{c}</td><td>{s}</td></tr>'
+        f'<tr><td>{glue(f'<a href="title.html">{t}</a>', cite([AEW_TITLES, CAGE], "title"))}</td><td>{c}</td><td>{s}</td></tr>'
         for t, c, s in [
-            ("AEW World Championship", f'<a href="wrestler.html">Rex Calloway</a>{cite([AEW_TITLES, CAGE], "champion")}', "Active"),
-            ("AEW Women's World Championship", f'<a href="wrestler.html">Mara Quinn</a>{cite([AEW_TITLES, CAGE], "champion")}', "Active"),
-            ("AEW World Tag Team Championship", f'<a href="team.html">The Night Shift</a>{cite([AEW_TITLES], "champion")}', "Active"),
-            ("AEW Unified Championship", '<span class="text-body-secondary">—</span>', f'Inactive{cite([CAGE], "status")}'),
-            ("FTW Championship", '<span class="text-body-secondary">—</span>', f'Inactive{cite([CAGE], "status")}'),
+            ("AEW World Championship", glue('<a href="wrestler.html">Rex Calloway</a>', cite([AEW_TITLES, CAGE], "champion")), "Active"),
+            ("AEW Women's World Championship", glue('<a href="wrestler.html">Mara Quinn</a>', cite([AEW_TITLES, CAGE], "champion")), "Active"),
+            ("AEW World Tag Team Championship", glue('<a href="team.html">The Night Shift</a>', cite([AEW_TITLES], "champion")), "Active"),
+            ("AEW Unified Championship", '<span class="text-body-secondary">—</span>', glue("Inactive", cite([CAGE], "status"))),
+            ("FTW Championship", '<span class="text-body-secondary">—</span>', glue("Inactive", cite([CAGE], "status"))),
         ]
     )
     body = f"""
 <h1 class="display-6 text-marquee mb-3">AEW titles</h1>
-<div class="table-responsive"><table class="table align-middle cite-quiet">
+<div class="table-responsive"><table class="table align-middle cite-quiet table-nowrap">
 <thead><tr><th scope="col">Title</th><th scope="col">Current champion</th><th scope="col">Status</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="small text-body-secondary">Showing 5 of 12 titles the sources list.</p>
 {ad("banner")}
@@ -207,21 +207,21 @@ def page_titles():
 def page_title():
     def reign_row(n, champ, won, ev, lost, days_inputs, srcs, extra_cls=""):
         return (
-            f'<tr class="{extra_cls}"><td class="stat d-none d-sm-table-cell">{n}</td><td><a href="wrestler.html">{champ}</a>{cite(srcs, "champion")}</td>'
+            f'<tr class="{extra_cls}"><td class="stat d-none d-sm-table-cell">{n}</td><td>{glue(f'<a href="wrestler.html">{champ}</a>', cite(srcs, "champion"))}</td>'
             f'<td class="cell-wrap"><span class="cell-nowrap">{val(won, srcs, "won")}</span><div class="small text-body-secondary"><a href="event-past.html">{ev}</a></div></td>'
             f'<td>{lost}</td><td class="stat text-end">{days_inputs}</td></tr>'
         )
 
-    days = lambda n, a, b: calc(n, "days held", f"<p class='mb-1'>From the cited dates:</p><ul class='mb-0'><li>Won {a}</li><li>{b}</li></ul>")
+    days = lambda n, a, b: calc(n, "days held", f"<p class='mb-1'>From the cited dates:</p><ul class='mb-0'><li>Won {val(a, [AEW_TITLES, CAGE], 'won')}</li><li>{b}</li></ul>")
     rows = "".join([
         reign_row("[n]", "Rex Calloway", "Aug 30, 2026", "AEW All Out · Toronto, ON", '<span class="badge text-bg-primary">Current</span>',
                   days("95", "Aug 30, 2026", "Current reign: counted to today, Dec 3, 2026"), [AEW_TITLES, CAGE, PFDB]),
         reign_row("[n]", "Jon Moxley", "Mar 9, 2026", "AEW Revolution · Los Angeles, CA", val("Aug 30, 2026", [AEW_TITLES, CAGE], "lost"),
-                  days("174", "Mar 9, 2026", "Lost Aug 30, 2026"), [AEW_TITLES, CAGE]),
-        '<tr class="row-gap-vacant"><td class="d-none d-sm-table-cell"></td><td colspan="4">No reign recorded by any source, Feb 14 – Mar 9, 2026. '
-        f'One source calls the title vacated{cite([CAGE], "vacated")}.</td></tr>',
-        f'<tr><td class="stat d-none d-sm-table-cell">[n]</td><td colspan="4">{conflict("reign", [(f"<a href=wrestler.html>Calder Brooks</a>, Jan 3 – Feb 14, 2026", [CAGE]), ("no such reign", [AEW_TITLES])])}'
-        '<div class="small text-body-secondary mt-1">Cagematch lists an interim reign that AEW\'s championship history does not.</div></td></tr>',
+                  days("174", "Mar 9, 2026", f"Lost {val('Aug 30, 2026', [AEW_TITLES, CAGE], 'lost')}"), [AEW_TITLES, CAGE]),
+        '<tr class="row-gap-vacant"><td class="d-none d-sm-table-cell"></td><td colspan="4"><div class="span-note">No reign recorded by any source, Feb 14 – Mar 9, 2026. '
+        f'One source calls the title {glue("vacated.", cite([CAGE], "vacated"))}</div></td></tr>',
+        f'<tr><td class="stat d-none d-sm-table-cell">[n]</td><td colspan="4"><div class="span-note">{conflict("reign", [(f"<a href=wrestler.html>Calder Brooks</a>, Jan 3 – Feb 14, 2026", [CAGE]), ("no such reign", [AEW_TITLES])])}'
+        '<div class="small text-body-secondary mt-1">Cagematch lists an interim reign that AEW\'s championship history does not.</div></div></td></tr>',
         reign_row("[n]", "Dante Vale", "Jun 1, 2025", "AEW Double or Nothing · Las Vegas, NV",
                   conflict("lost", [("Jan 3, 2026", [CAGE]), ("Feb 14, 2026", [AEW_TITLES])]),
                   '<span class="small absent">Disputed</span>', [AEW_TITLES, CAGE, PFDB]),
@@ -242,7 +242,6 @@ def page_title():
 <div class="table-responsive"><table class="table align-middle cite-quiet table-nowrap">
 <thead><tr><th scope="col" class="d-none d-sm-table-cell">#</th><th scope="col">Champion</th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col" class="text-end">Days</th></tr></thead>
 <tbody>{rows}</tbody></table></div>
-<p class="table-scroll-hint">Scroll the table sideways for more columns.</p>
 <p class="small text-body-secondary">Newest first. Gaps are left as gaps. Where sources disagree, every version is shown.
 Reign numbers appear only where a source numbers them.</p></section>
 {coverage_note()}
@@ -296,7 +295,7 @@ def page_match():
 def page_promotion():
     body = f"""
 <p class="stat small text-uppercase ls-wide text-body-secondary mb-1">Promotion</p>
-<h1 class="display-5 text-marquee mb-3">All Elite Wrestling (AEW){cite([CAGE], "name")}</h1>
+<h1 class="display-5 text-marquee mb-3">{glue("All Elite Wrestling (AEW)", cite([CAGE], "name"))}</h1>
 <div class="row g-4">
   <div class="col-md-6">
     <h2 class="h4">Shows</h2>

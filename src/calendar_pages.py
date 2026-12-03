@@ -127,7 +127,7 @@ def filters(view: str) -> str:
         for k, lbl in TYPE_LABEL.items()
     )
     return f"""
-<details class="mb-3 border-bottom pb-2"><summary class="small fw-semibold">Filters: AEW · all types</summary>
+<details class="filter-details mb-3 border-bottom pb-2"><summary class="small fw-semibold">Filters: AEW · all types</summary>
 <form class="filter-bar mt-2" action="events-{view}.html" method="get" aria-label="Filter broadcasts">
   <input type="hidden" name="view" value="{view}">
   <fieldset><legend>Promotion</legend>{p}</fieldset>
@@ -213,7 +213,7 @@ def month_view() -> str:
         "TBA: a broadcaster confirmed the date but no source gives a time yet. "
         "Broadcasts appear once a broadcaster lists them, usually about three weeks ahead.</p>"
     )
-    return month + legend + month_list()
+    return f'<div class="calendar-month-wrap">{month}{legend}{month_list()}</div>'
 
 
 def month_list() -> str:
@@ -266,7 +266,7 @@ def lanes_for(day_bs: list[B]) -> dict[int, tuple[int, int]]:
     lane_end: list[float] = []
     lane_of = {}
     for b in timed:
-        e = b.end if b.end is not None else b.start + 0.75
+        e = getattr(b, "lane_end", None) or (b.end if b.end is not None else b.start + 0.75)
         for k, le in enumerate(lane_end):
             if le <= b.start:
                 lane_end[k] = e
@@ -341,6 +341,7 @@ def timegrid(days: list[date], h0: int, h1: int, label: str, hour_h: str = "") -
                 x.network + (f" to {hm(x.end)}" if x.end is not None and len(g) > 1 else "") for x in g),
                 g[0].srcs, g[0].start, max(ends) if ends else None, g[0].kind, g[0].href,
                 g[0].conflict_start, g[0].unlisted_by)
+            rep.lane_end = min(ends) if ends else None
             reps.append(rep)
         lanes = lanes_for(reps)
         chips = "".join(timed_chip(b, lanes[id(b)]) for b in reps)
@@ -420,7 +421,10 @@ def agenda_item(grp: list[B]) -> str:
     for x in grp:
         length = ""
         if x.end is not None and x.start is not None:
-            length = f' <span class="text-body-secondary">({int(round((x.end - x.start) * 60))} min)</span>'
+            if x.network == "HBO Max":  # HBO Max states an end time, not a length (Q6)
+                length = f' <span class="text-body-secondary">{val(f"to {hm(x.end)}", x.srcs[:1], "end time")}</span>'
+            else:
+                length = f' <span class="text-body-secondary">{val(f"({int(round((x.end - x.start) * 60))} min)", x.srcs[:1], "length")}</span>'
         nets.append(f'<span><span class="visually-hidden">Network: </span>{val(esc(x.network), x.srcs[:1], "network")}{length}</span>')
     meta = '<span aria-hidden="true"> · </span>'.join(nets)
     if b.city:

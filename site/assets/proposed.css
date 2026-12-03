@@ -170,6 +170,11 @@
   padding-block: 0;
 }
 
+/* Phones: the week grid opens scrolled to today (no JavaScript needed). */
+.calendar-timegrid .calendar-column.is-today {
+  scroll-initial-target: nearest;
+}
+
 .calendar-column .calendar-event.is-short .calendar-event-title {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -183,7 +188,13 @@
   display: none;
 }
 
-@media (max-width: 575.98px) {
+/* Keyed to the grid's own width, the same 36rem at which rb-design shrinks
+ * the chips to bars, so there is no width where bars show without the list. */
+.calendar-month-wrap {
+  container: calendar-month-wrap / inline-size;
+}
+
+@container calendar-month-wrap (width < 36.25rem) { /* 36rem + the month's border */
   .calendar-month .calendar-events {
     display: none;
   }
@@ -267,6 +278,21 @@
   .ad-wrap .ad-slot {
     border-inline: 0;
     border-radius: 0;
+  }
+
+  /* Inside a padded box (a card, the dark-mode check) the slot stays in it. */
+  .ad-contained .ad-wrap {
+    margin-inline: 0;
+  }
+
+  .ad-contained .ad-wrap .ad-slot {
+    border-inline: 1px solid var(--bs-border-color);
+  }
+
+  /* A desktop window under 768 with classic scrollbars: 100vw includes the
+   * scrollbar, so clip the few pixels rather than scroll sideways. */
+  html {
+    overflow-x: clip;
   }
 }
 
@@ -395,12 +421,22 @@
   color: var(--bs-primary-text-emphasis);
 }
 
+.figure-licensed .img-slot > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Phones: a lead image never fills the first screen. */
 @media (max-width: 575.98px) {
   .lead-media .figure-licensed .img-slot,
   .lead-media .img-none {
     width: 100%;
     max-height: 40vh;
+  }
+
+  .lead-media-sm .img-none {
+    max-height: 25vh;
   }
 }
 
@@ -539,6 +575,11 @@
   margin-top: 0.1rem;
 }
 
+.roster-tile .figure-licensed figcaption a {
+  display: inline-block;
+  padding-block: 0.3rem;
+}
+
 .roster-tile a.stretched {
   font-weight: 600;
   color: var(--bs-body-color);
@@ -581,6 +622,11 @@
 }
 
 @media (max-width: 991.98px) {
+  .site-search .form-control,
+  .site-search .btn {
+    min-height: 44px;
+  }
+
   .site-search .btn {
     min-width: 44px;
   }
@@ -735,18 +781,46 @@ body > main {
   }
 }
 
-/* Wide tables on phones: a one-line hint that they scroll sideways. */
+/* Wide tables: a one-line hint, shown only when the table really scrolls
+ * sideways (scroll-state container query). Where that query isn't supported,
+ * it shows below 768px. It sticks to the left edge while the table scrolls. */
 .table-scroll-hint {
+  position: sticky;
+  left: 0;
   display: none;
+  width: max-content;
   margin: 0.25rem 0 0;
   font-size: 0.75rem;
   color: var(--bs-secondary-color);
 }
 
-@media (max-width: 575.98px) {
-  .table-scroll-hint {
-    display: block;
+@supports (container-type: scroll-state) {
+  .table-responsive {
+    container-type: scroll-state;
   }
+
+  @container scroll-state(scrollable: inline) {
+    .table-scroll-hint {
+      display: block;
+    }
+  }
+}
+
+@supports not (container-type: scroll-state) {
+  @media (max-width: 767.98px) {
+    .table-scroll-hint {
+      display: block;
+    }
+  }
+}
+
+/* Rows that span a scrolling table (gaps, conflicts): the text stays within
+ * the visible part instead of running the table's full width. */
+.span-note {
+  position: sticky;
+  left: 0.5rem;
+  max-width: min(100%, calc(100vw - 3rem));
+  white-space: normal;
 }
 
 /* Values that must not break mid-value inside table cells. */
@@ -782,4 +856,50 @@ body > main {
 .table-nowrap .cell-wrap {
   min-width: 10rem;
   white-space: normal;
+}
+
+/* A citation marker after a link: the link reserves the marker's room at its
+ * end and the marker pulls back into it, so the two never part at a line end.
+ * (Chrome breaks before the marker even inside a no-wrap span when the link
+ * itself may wrap.) */
+.cite-glue::after {
+  content: "\2060";
+  padding-inline-end: var(--cite-glue-w, 1.9em);
+}
+
+.cite-pull {
+  margin-inline-start: calc(-1 * var(--cite-glue-w, 1.9em));
+}
+
+.cite-pull .cite-marker {
+  margin-inline-start: 0.15em;
+}
+
+/* Phones: footer links and the filter toggle are real tap targets. */
+@media (max-width: 767.98px) {
+  .site-footer .list-unstyled a {
+    display: inline-block;
+    padding-block: 0.6rem;
+  }
+
+  .filter-details > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .visually-hidden-focusable:focus {
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* rb-design's citation popover (576px and up) can fall off the bottom of a
+ * short window when neither the left nor right span fits. Centred above and
+ * below are tried last. Proposal for rb-design. */
+@media (min-width: 576px) {
+  @supports (position-area: bottom) and (anchor-name: --rb) {
+    .cite-popover[popover]:popover-open {
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, top, bottom;
+    }
+  }
 }

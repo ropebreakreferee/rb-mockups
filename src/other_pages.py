@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from calendar_pages import B, TODAY, agenda_item
-from lib import (AEW_EVENT, AEW_EVENTS, AEW_PPV, AEW_PREVIEW, AEW_ROSTER, CAGE, COMMONS, HBO, PFDB, TBS, TNT, ad,
+from lib import (AEW_EVENT, AEW_EVENTS, AEW_PPV, AEW_PREVIEW, AEW_ROSTER, AEW_TITLES, CAGE, COMMONS, HBO, PFDB, TBS, TNT, ad,
                  badge_cited, calc, cite, conflict, coverage_note, esc, give, img, no_img, note, page, tba, val)
 from datetime import date
 
@@ -188,7 +188,6 @@ def page_coverage():
 <div class="table-responsive"><table class="table align-middle">
 <thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col" class="text-end">Events</th><th scope="col" class="text-end">Matches</th><th scope="col" class="text-end">People</th><th scope="col" class="text-end">Reigns</th><th scope="col" class="text-end">Unresolved</th></tr></thead>
 <tbody>{rows}</tbody></table></div>
-<p class="table-scroll-hint">Scroll the table sideways for more columns.</p>
 {note("<strong>Coverage (R9, F28).</strong> No ads (Ad policy). Every page's coverage note links here. "
       "R9 asks for 'listed vs on the site' per source and kind, and the gate adds 'unresolved'; the three numbers should sum: listed = on site + unresolved. "
       "The coverage grid chart (promotion × year) is M3b and not shown. Is the corroboration percentage a calculated value that needs to be on the allowed list? (Q6).")}
@@ -205,7 +204,7 @@ def page_sources():
         ("ProFightDB", "Database", "AEW history: cards and matches"),
         ("Wikimedia Commons", "Media", "Creative Commons and public-domain photos"),
     ]
-    rows = "".join(f"<tr><th scope='row'><a href='#!'>{a}</a></th><td>{b}</td><td>{c}</td></tr>" for a, b, c in srcs)
+    rows = "".join(f"<tr><th scope='row'><a href='#!'>{a}</a></th><td>{b}</td><td class='cell-wrap'>{c}</td></tr>" for a, b, c in srcs)
     body = f"""
 <h1 class="display-6 text-marquee mb-2">How sources work</h1>
 <div class="row g-4">
@@ -213,17 +212,17 @@ def page_sources():
     <p class="lead">Every fact on this site comes from a source we name. Tap the quote mark beside any value to see which sources state it.</p>
     <h2 class="h4">Reading a value</h2>
     <dl class="row">
-      <dt class="col-sm-5 col-xl-4">{val("8:00 PM ET", [TBS, HBO], "start time")}</dt><dd class="col-sm-7 col-xl-8">Two sources state this value.</dd>
-      <dt class="col-sm-5 col-xl-4">{conflict("start time", [("8:00 PM", [TNT]), ("7:00 PM", [AEW_PREVIEW])])}</dt><dd class="col-sm-7 col-xl-8">Sources disagree. Every value is shown, in no preferred order.</dd>
-      <dt class="col-sm-5 col-xl-4">{give("Ohio", [CAGE, PFDB], "birthplace", "city", [("Cincinnati", [CAGE]), ("Dayton", [PFDB])])}</dt><dd class="col-sm-7 col-xl-8">Sources agree on the broad part. The ≈ mark shows where they differ on the detail.</dd>
-      <dt class="col-sm-5 col-xl-4">{tba()}</dt><dd class="col-sm-7 col-xl-8">A broadcaster confirmed the date; no source gives a time yet.</dd>
-      <dt class="col-sm-5 col-xl-4">{calc("95", "days held", "<p class=mb-0>Worked out from the cited start date and today.</p>")}</dt><dd class="col-sm-7 col-xl-8">A value we work out from cited ones. f(x) shows the inputs.</dd>
+      <dt class="col-md-5 col-xl-4">{val("8:00 PM ET", [TBS, HBO], "start time")}</dt><dd class="col-md-7 col-xl-8">Two sources state this value.</dd>
+      <dt class="col-md-5 col-xl-4">{conflict("start time", [("8:00 PM", [TNT]), ("7:00 PM", [AEW_PREVIEW])])}</dt><dd class="col-md-7 col-xl-8">Sources disagree. Every value is shown, in no preferred order.</dd>
+      <dt class="col-md-5 col-xl-4">{give("Ohio", [CAGE, PFDB], "birthplace", "city", [("Cincinnati", [CAGE]), ("Dayton", [PFDB])])}</dt><dd class="col-md-7 col-xl-8">Sources agree on the broad part. The ≈ mark shows where they differ on the detail.</dd>
+      <dt class="col-md-5 col-xl-4">{tba()}</dt><dd class="col-md-7 col-xl-8">A broadcaster confirmed the date; no source gives a time yet.</dd>
+      <dt class="col-md-5 col-xl-4">{calc("95", "days held", f"<p class='mb-1'>From the cited dates:</p><ul class='mb-0'><li>Won {val("Aug 30, 2026", [AEW_TITLES, CAGE], "won")}</li><li>Current reign: counted to today, Dec 3, 2026</li></ul>")}</dt><dd class="col-md-7 col-xl-8">A value we work out from cited ones. f(x) shows the inputs.</dd>
     </dl>
     <h2 class="h4">What we never do</h2>
     <ul><li>Pick one source over another.</li><li>Fill in a fact no source states.</li><li>Rate, rank by opinion or comment on anything.</li><li>Republish what sources write. We link to them.</li></ul>
   </div>
   <div class="col-lg-5"><h2 class="h4">Approved sources</h2>
-    <div class="table-responsive"><table class="table table-sm"><thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col">Used for</th></tr></thead><tbody>{rows}</tbody></table></div>
+    <div class="table-responsive"><table class="table table-sm table-nowrap"><thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col">Used for</th></tr></thead><tbody>{rows}</tbody></table></div>
     <p class="small"><a href="coverage.html">How much each source covers</a></p></div>
 </div>
 {note("<strong>How sources work.</strong> Every cite popover's footer links here. Not a feature in the PRD, but someone meeting a quote mark, a Conflict badge or ≈ for the first time needs a key (Q14). "
@@ -294,12 +293,12 @@ def page_components():
 {coverage_note()}
 
 <h2 class="h4 mt-5" id="n7">N7 · Calculated value</h2>
-<p>Days held: {calc("95", "days held", "<p class='mb-1'>From the cited dates:</p><ul class='mb-0'><li>Won Aug 30, 2026</li><li>Current reign: counted to today, Dec 3, 2026</li></ul>")}</p>
+<p>Days held: {calc("95", "days held", f"<p class='mb-1'>From the cited dates:</p><ul class='mb-0'><li>Won {val("Aug 30, 2026", [AEW_TITLES, CAGE], "won")}</li><li>Current reign: counted to today, Dec 3, 2026</li></ul>")}</p>
 
 <h2 class="h4 mt-5" id="n8">N8 · Where to watch, with affiliate label</h2>
 <ul class="watch-list" style="max-width: 40rem">
-  <li><div><strong>{val("HBO Max", [HBO], "service")}</strong><div class="small text-body-secondary">PPV purchase</div></div><div class="d-flex gap-2 align-items-center"><span class="badge badge-affiliate">Affiliate link</span><a class="btn btn-sm btn-primary" href="#!">Go to HBO Max</a></div></li>
-  <li><div><strong>{val("TNT", [TNT], "service")}</strong><div class="small text-body-secondary">Cable</div></div><a class="btn btn-sm btn-outline-primary" href="#!">Go to TNT</a></li>
+  <li><div><strong>{val("HBO Max", [HBO], "service")}</strong><div class="small text-body-secondary">{val("PPV purchase", [AEW_PPV], "how to watch")}</div></div><div class="d-flex gap-2 align-items-center"><span class="badge badge-affiliate">Affiliate link</span><a class="btn btn-sm btn-primary" href="#!">Go to HBO Max</a></div></li>
+  <li><div><strong>{val("TNT", [TNT], "service")}</strong><div class="small text-body-secondary">{val("Cable", [TNT], "how to watch")}</div></div><a class="btn btn-sm btn-outline-primary" href="#!">Go to TNT</a></li>
 </ul>
 
 <h2 class="h4 mt-5" id="n12">N12 · Verified badge (M9)</h2>
@@ -309,8 +308,8 @@ def page_components():
 <p>Height {val("6 ft 4 in", [CAGE], "height")}<span class="q-label">Billed</span> · Injury {val("[injury]", [AEW_EVENT], "storyline injury")}<span class="q-label">Storyline</span> · Injury {val("[injury]", [CAGE], "real-life injury")}<span class="q-label">Real life</span></p>
 
 <h2 class="h4 mt-5" id="dark">Dark mode check</h2>
-<div data-bs-theme="dark" class="bg-body text-body p-4 border">
-  <p>Born in {give("Ohio", [CAGE, PFDB], "birthplace", "city", [("Cincinnati", [CAGE]), ("Dayton", [PFDB])])} · {tba()} · {badge_cited("No longer listed by TNT", "badge-unlisted", [TNT], "listing status")} · {calc("95", "days held", "<p class=mb-0>From the cited start date and today.</p>")}</p>
+<div data-bs-theme="dark" class="bg-body text-body p-4 border ad-contained">
+  <p class="d-flex flex-wrap column-gap-4 row-gap-2 align-items-baseline"><span>Born in {give("Ohio", [CAGE, PFDB], "birthplace", "city", [("Cincinnati", [CAGE]), ("Dayton", [PFDB])])}</span><span>{tba()}</span><span>{badge_cited("No longer listed by TNT", "badge-unlisted", [TNT], "listing status")}</span><span>{calc("95", "days held", f"<p class='mb-1'>From the cited dates:</p><ul class='mb-0'><li>Won {val("Aug 30, 2026", [AEW_TITLES, CAGE], "won")}</li><li>Current reign: counted to today, Dec 3, 2026</li></ul>")}</span></p>
   {coverage_note()}
   {ad("banner")}
 </div>
@@ -386,7 +385,7 @@ def page_signin():
   <div class="mb-3"><label class="form-label" for="pw">Password</label><input class="form-control" type="password" id="pw" name="password" autocomplete="current-password" required></div>
   <button class="btn btn-primary w-100" type="submit">Sign in</button>
 </form>
-<p class="small mt-3"><a href="#!">Forgot your password?</a> · <a href="join.html">Become a member</a></p>
+<p class="small mt-2 d-flex flex-wrap column-gap-3"><a class="d-inline-block py-2" href="#!">Forgot your password?</a><a class="d-inline-block py-2" href="join.html">Become a member</a></p>
 </div></div>
 {note("<strong>Sign in (M9).</strong> Email and push are trashed for good, so password reset can't be an emailed link. How does a member recover an account? Big open question (Q18). "
       "Passkeys would avoid passwords but need JavaScript (WebAuthn), conflicting with the no-JS baseline. "

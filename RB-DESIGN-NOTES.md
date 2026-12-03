@@ -56,9 +56,10 @@ Needs from rb-design: final glyph (≈ is a placeholder), colour (warning-subtle
 
 Phones also need rules rb-design doesn't have:
 
-- **Month view under 576px.** rb-design's chips shrink to 5px bars that hide the time, the disputed `*`, TBA and "no longer listed", which breaks "conflicts always visible". Proposal: the grid keeps a dot per day with broadcasts, and a list below it (`.calendar-month-list`) gives every broadcast with its time and state.
+- **Month view when the grid is under 36rem.** rb-design's chips shrink to 5px bars (its own `@container calendar-month (width < 36rem)`) that hide the time, the disputed `*`, TBA and "no longer listed", which breaks "conflicts always visible". Proposal: the grid keeps a dot per day with broadcasts, and a list below it (`.calendar-month-list`) gives every broadcast with its time and state. The switch must use the same container width as rb-design's, not a screen width: a first version keyed to 576px screens left bars with no list at 576–609px.
 - **Agenda under 26rem.** Badges wrap under the row instead of squeezing the title into a narrow column (container query on `calendar-agenda`).
-- **Week view on phones.** Only Mon–Wed fit; the grid scrolls sideways and today starts off screen. Without JavaScript it can't scroll to today, so the mockup says so and links to Day and Agenda. rb-design could start the week at today on phones (server side), or the site could default phones to Agenda.
+- **Week view on phones.** Only two or three days fit, so the grid scrolls sideways. `scroll-initial-target: nearest` on today's column opens it at today with no JavaScript (Chromium; other browsers open at Monday). A phone-only line says the week scrolls and links to Day and Agenda.
+- **Overlapping listings in the week grid.** A grouped chip is drawn to the latest stated end but takes a lane only up to the earliest one, so Collision at 10:00 isn't pushed into a half-width lane by HBO Max's 10:15 end for Dynamite.
 
 ### N3. Ad slots
 
@@ -66,7 +67,7 @@ Phones also need rules rb-design doesn't have:
 
 Rules the review added:
 
-- **A slot must be at least its creative's size.** At 320 the page gutters left 296px for a 320×100 ad. On phones the slot now runs edge to edge (`.ad-wrap { margin-inline: calc(50% - 50vw) }`); the anchor bar has no side padding.
+- **A slot must be at least its creative's size.** At 320 the page gutters left 296px for a 320×100 ad. On phones the slot now runs edge to edge (`.ad-wrap { margin-inline: calc(50% - 50vw) }`); the anchor bar has no side padding. Inside a padded box (`.ad-contained`) it stays in the box, and `html { overflow-x: clip }` on phones stops a scrollbar-width sideways scroll.
 - **A 728×90 slot can't sit in an 8-column layout.** At 1024 home's 8/12 column is 661px wide. Leaderboards go in full-width rows; home's moved below the two columns.
 - **The hatching must survive dark mode.** It is now drawn with `color-mix()` from the text colour, so it stays visible on both themes.
 - **With the anchor bar, `scroll-padding-bottom`** keeps keyboard focus from landing under it.
@@ -97,6 +98,10 @@ The popover must be an rb-design `.cite-popover` inside a `.cite` wrapper, not a
 
 **Time TBA** is on the allowed list of calculated values, so its badge carries f(x) too: "A broadcaster lists the date [cite]. No source states a start time yet."
 
+Every input inside the popover carries its own citation ("Won Aug 30, 2026 [cite]"); a calculated value is only as good as its cited inputs.
+
+The agenda used to show "(135 min)" for HBO Max, worked out from its start and end. That's a calculated value not on the allowed list, so HBO Max rows now show its stated end ("to 10:15 PM", cited) and only TBS and TNT, which state lengths, show minutes (Q6).
+
 ### N8. Where to watch, affiliates
 
 `.watch-list` rows (service, detail, action) and `.badge-affiliate` ("Affiliate link"). Paying affiliates are listed first and labelled; every service a source names is listed. The primary button style goes to affiliate rows only, which is a design call (it may read as favouring a service: Q-adjacent, see Q21).
@@ -109,7 +114,7 @@ The popover must be an rb-design `.cite-popover` inside a `.cite` wrapper, not a
 
 Search on every public page (R13). The showcase navbar has a search form but no pattern for: search inside the collapsed phone menu (mockups put it there, so phones need two taps to search), a search icon button, and the result page's grouped list with "matched alias" (`.result-alias` with `<mark>`). Consider a search field that stays visible on phones.
 
-Below `lg` the search field must be 16px with a 44px button: the `form-control-sm` version was 14px, which makes iOS zoom in when it's tapped. The menu toggler and menu links are 44px tall.
+Below `lg` (wherever the collapsed menu is used, not just on phones) the search field must be 16px and 44px tall with a 44px button: the `form-control-sm` version was 14px, which makes iOS zoom in when it's tapped. The menu toggler and menu links are 44px tall. The placeholder must fit a 320 phone ("Wrestler, title or show").
 
 ### N11. Filter form in the URL
 
@@ -137,8 +142,11 @@ From the review at six screen sizes (320 to 1920):
 
 - **Footer at the bottom of short pages.** `body` is a flex column with `min-height: 100dvh`; `main` grows. Short pages left a cream band under the footer at 1440 and up.
 - **44px controls on phones.** Bootstrap's 38px buttons and fields are under Apple's 44px; radios and checkboxes get a 44px row. Citation markers already meet the 24px floor through rb-design's `::after` hit area.
-- **Wide data tables on phones.** Values stay on one line (`.table-nowrap`) and the table scrolls, with a one-line hint (`.table-scroll-hint`). Letting cells wrap broke "8:00 PM ET" over three lines and lengths letter by letter. `.table-responsive` must be `position: relative`, or screen-reader-only text inside it escapes the clip and widens the page.
-- **A marker never wraps alone.** The value's last word and its citation marker share a no-wrap span.
+- **Wide data tables.** Values stay on one line (`.table-nowrap`, with `.cell-wrap` for prose cells) and the table scrolls. Letting cells wrap broke "8:00 PM ET" over three lines and lengths letter by letter. A one-line hint (`.table-scroll-hint`) shows only when the table really scrolls, at any width, using a `scroll-state(scrollable: inline)` container query (below 768px where that isn't supported). Rows that span the table (gaps, conflicts) keep their text in view with a sticky `.span-note`. `.table-responsive` must be `position: relative`, or screen-reader-only text inside it escapes the clip and widens the page.
+- **A marker never starts a line alone.** After plain text, the last word and the marker share a no-wrap span. After a link that doesn't work in Chrome, which breaks before the marker even inside a no-wrap span when the link may wrap; instead the link reserves the marker's width at its end (`.cite-glue::after`) and the marker pulls back into it (`.cite-pull`). The mockups apply this to every page when it's built; rb-design should offer it as part of `.cite`.
+- **A conflict value is one inline span.** rb-design's `.cite-conflict-value` is `inline-flex`, which drops a space that sits directly inside it ("8:00 PMET"). Its content needs a plain inner span.
+- **Footer links and other stacked links on phones** get a 40px row; the filter toggle (`<summary>`) is 44px.
+- **rb-design's citation popover can fall off the bottom** of a short window between 576 and about 720px, when neither its left nor right span fits and it can't flip. Proposal: add centred `top` and `bottom` as last fallbacks (`position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, top, bottom`). Applied in `proposed.css` until rb-design has it.
 - **"Not stated" and "None" look absent, not like links** (`.absent`: italic, secondary colour).
 
 ## Q — unclear or undecided

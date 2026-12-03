@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import itertools
+import re
 from dataclasses import dataclass
 
 esc = html.escape
@@ -80,9 +81,17 @@ def cite(srcs: list[Src] | tuple[Src, ...], field: str = "") -> str:
 
 
 def glue(text: str, marker: str) -> str:
-    """Keep the last word of `text` on the same line as its marker, so a marker never wraps alone."""
-    import re
+    """Keep a value's last word on the same line as its citation marker (N16).
 
+    Plain text: the last word and the marker share a no-wrap span. Text ending in a
+    link: the link reserves room for the marker at its end and the marker pulls back
+    into it (`.cite-glue` / `.cite-pull`), because Chrome breaks before the marker even
+    inside a no-wrap span when the link itself may wrap.
+    """
+    if text.endswith("</a>"):
+        i = text.rfind("<a ")
+        text = text[:i] + '<a class="cite-glue" ' + text[i + 3:] if 'class="' not in text[i:text.index(">", i)] else text
+        return f'{text}<span class="cite-pull">{marker}</span>'
     if "<" in text:
         plain = re.sub(r"<[^>]+>", "", text)
         return f'<span class="text-nowrap">{text}{marker}</span>' if len(plain) <= 24 else text + marker
@@ -103,7 +112,7 @@ def conflict(field: str, values: list[tuple[str, list[Src]]]) -> str:
     for k, (text, srcs) in enumerate(values):
         if k:
             parts.append('<span class="cite-conflict-sep" aria-hidden="true">/</span>')
-        parts.append(f'<span class="cite-conflict-value">{glue(text, cite(srcs, field))}</span>')
+        parts.append(f'<span class="cite-conflict-value"><span>{glue(text, cite(srcs, field))}</span></span>')
     return (
         '<span class="cite-conflict"><span class="badge text-bg-warning">Conflict</span>'
         f'<span class="visually-hidden">Sources disagree on the {esc(field)}:</span>{"".join(parts)}</span>'
@@ -132,12 +141,14 @@ def give(agreed: str, agreed_srcs, field: str, finer: str, values: list[tuple[st
 
 def calc(text: str, title: str, inputs_html: str) -> str:
     """PROPOSED (N7): a calculated value that shows its cited inputs."""
-    import re
-
     i = uid("k")
     # phrasing content only: block tags inside a <p> would break the parse
-    inputs_html = re.sub(r"<(p|ul)\b([^>]*)>", r'<span class="d-block"\2>', inputs_html)
-    inputs_html = re.sub(r"<li\b([^>]*)>", r'<span class="d-block">· ', inputs_html)
+    def block(m):
+        cls = re.search(r"""class=(['"]?)([^'" >]+)\1""", m.group(2) or "")
+        return f'<span class="d-block{" " + cls.group(2) if cls else ""}">'
+
+    inputs_html = re.sub(r"<(p|ul)\b([^>]*)>", block, inputs_html)
+    inputs_html = re.sub(r"<li\b[^>]*>", '<span class="d-block">· ', inputs_html)
     inputs_html = re.sub(r"</(p|ul|li)>", "</span>", inputs_html)
     return (
         f'<span class="cite calc-value">{text}<button type="button" class="calc-marker" popovertarget="{i}" '
@@ -181,7 +192,7 @@ def img(label: str, caption: str = "", ratio: str = "4 / 5") -> str:
         'via <a href="#!">Wikimedia Commons</a>. Resized by RopeBreak.net.'
     )
     if "cite-marker" not in cap:
-        cap += cite([COMMONS], "image licence and author")
+        cap = glue(cap, cite([COMMONS], "image licence and author"))
     return (
         f'<figure class="figure-licensed" style="--img-ratio: {ratio}">'
         f'<div class="img-slot" role="img" aria-label="{esc(label)}"><span>CC image</span></div>'
@@ -247,7 +258,7 @@ def navbar(active: str, q: str = "", member: bool = False) -> str:
       <ul class="navbar-nav me-auto">{items}</ul>
       <form class="site-search my-2 my-lg-0 me-lg-3" role="search" action="search.html" method="get">
         <label class="visually-hidden" for="q-nav">Search wrestlers, teams, titles, shows</label>
-        <input class="form-control" type="search" id="q-nav" name="q" value="{esc(q)}" placeholder="Wrestler, team, title or show" autocomplete="off">
+        <input class="form-control" type="search" id="q-nav" name="q" value="{esc(q)}" placeholder="Wrestler, title or show" autocomplete="off">
         <button class="btn btn-primary" type="submit" aria-label="Search">{SEARCH_ICON}</button>
       </form>
       <ul class="navbar-nav"><li class="nav-item">{account}</li></ul>
@@ -263,7 +274,7 @@ def footer(tip: bool = True) -> str:
         if tip else ""
     )
     return f"""
-<footer class="bg-navy text-cream mt-5 pt-5 pb-6" data-bs-theme="dark">
+<footer class="site-footer bg-navy text-cream mt-5 pt-5 pb-6" data-bs-theme="dark">
   <div class="container-xl">
     <div class="row g-4">
       <div class="col-md-4">
@@ -307,6 +318,51 @@ def footer(tip: bool = True) -> str:
     </div>
   </div>
 </footer>"""
+
+
+def _span_end(doc: str, start: int) -> int:
+    """Index just past the </span> that closes the <span> opening at `start`."""
+    depth, i = 0, start
+    while True:
+        o, c = doc.find("<span", i), doc.find("</span>", i)
+        if o != -1 and o < c:
+            depth, i = depth + 1, o + 5
+        else:
+            depth, i = depth - 1, c + 7
+            if depth == 0:
+                return i
+
+
+def glue_markers(doc: str) -> str:
+    """Site-wide N16 rule: a citation marker never starts a line on its own.
+
+    After a link the link reserves room and the marker pulls back into it; after a
+    word the word and the marker share a no-wrap span.
+    """
+    out, i = [], 0
+    tag = '<span class="cite">'
+    while True:
+        j = doc.find(tag, i)
+        if j == -1:
+            out.append(doc[i:])
+            return "".join(out)
+        end = _span_end(doc, j)
+        before = doc[i:j]
+        if before.endswith("</a>"):
+            k = before.rfind("<a ")
+            head = before[k:before.index(">", k)]
+            if 'class="' in head:
+                before = before[:k] + head.replace('class="', 'class="cite-glue ', 1) + before[before.index(">", k):]
+            else:
+                before = before[:k] + '<a class="cite-glue" ' + before[k + 3:]
+            out.append(before + '<span class="cite-pull">' + doc[j:end] + "</span>")
+        else:
+            m = re.search(r"([^\s<>]+)$", before)
+            if m and not before.endswith('nowrap">' + m.group(1)):
+                out.append(before[:m.start()] + '<span class="text-nowrap">' + m.group(1) + doc[j:end] + "</span>")
+            else:
+                out.append(before + doc[j:end])
+        i = end
 
 
 def page(
@@ -359,4 +415,9 @@ def page(
 </body>
 </html>
 """
+    doc = glue_markers(doc)
+    doc = doc.replace(
+        "</table></div>",
+        '</table><p class="table-scroll-hint">Scroll the table sideways for more columns.</p></div>',
+    )
     return filename, doc

@@ -76,6 +76,12 @@
     border: 0;
   }
 
+  .mk-index td[data-label]::before {
+    margin-inline-end: 0.25rem;
+    color: var(--bs-secondary-color);
+    content: attr(data-label);
+  }
+
   .mk-index td:nth-child(4) {
     grid-column: 1 / -1;
     padding-top: 0;

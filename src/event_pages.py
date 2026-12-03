@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from lib import (AEW_EVENT, AEW_EVENTS, AEW_PPV, AEW_PREVIEW, AEW_RESULTS, CAGE, HBO, PFDB, TBS, TNT, ad,
-                 badge_cited, cite, conflict, coverage_note, esc, give, img, no_img, note, page, tba, val)
+                 badge_cited, cite, conflict, coverage_note, esc, give, glue, img, no_img, note, page, tba, val)
 
 
 def breadcrumb(*crumbs: tuple[str, str]) -> str:
@@ -77,7 +77,6 @@ def page_event_past():
   <td class="cell-nowrap">{val('<time datetime="2026-12-03T03:00Z">10:00 PM ET</time>', [HBO], "start time")}</td>
   <td>{val("Ends 11:15 PM ET", [HBO], "end time")}</td><td class="small absent">Not stated</td></tr>
 </tbody></table></div>
-<p class="table-scroll-hint">Scroll the table sideways for more columns.</p>
 <p class="small text-body-secondary">Each service's listing is shown as that service gives it. AEW's event page calls this a three-hour Dynamite; TBS lists two hours of Dynamite and one of Collision. Both are shown.</p>
 </section>"""
 
@@ -93,7 +92,7 @@ def page_event_past():
     ]
     mrows = "".join(
         f'<li class="list-group-item d-flex justify-content-between align-items-start gap-3">'
-        f'<div class="me-auto"><a href="{h}">{t}</a>{cite(s, "result")}</div>'
+        f'<div class="me-auto">{glue(f'<a href="{h}">{t}</a>', cite(s, "result"))}</div>'
         f'<span class="stat small text-body-secondary">{val(d, s[1:2], "duration")}</span></li>'
         for t, h, s, d in matches
     )
@@ -177,10 +176,10 @@ def page_event_ppv():
 </section>
 <div class="container-xl py-4">
   <section class="mb-4" aria-labelledby="bc"><h2 class="h3" id="bc">Broadcasts</h2>
-  <div class="table-responsive"><table class="table align-middle">
+  <div class="table-responsive"><table class="table align-middle table-nowrap">
   <thead><tr><th scope="col">Service</th><th scope="col">Date</th><th scope="col">Start</th><th scope="col">Pre-show</th></tr></thead>
   <tbody><tr><th scope="row" class="cell-nowrap">{val("HBO Max", [HBO, AEW_PPV], "service")}</th><td>{val("Sat, Dec 19", [HBO], "date")}</td>
-  <td>{tba()}<div class="small text-body-secondary">No source states a time yet</div></td><td class="small absent">None listed yet</td></tr></tbody></table></div>
+  <td class="cell-wrap">{tba()}<div class="small text-body-secondary">No source states a time yet</div></td><td class="small absent">None listed yet</td></tr></tbody></table></div>
   <p class="small text-body-secondary">HBO Max lists this PPV by date. It shows as Time TBA here and as an all-day entry in calendar feeds until a source gives the time.</p>
   </section>
   {watch_block([watch_row("HBO Max", "Pay-per-view purchase, as AEW's PPV page lists it", [AEW_PPV, HBO], "#!", affiliate=True),
