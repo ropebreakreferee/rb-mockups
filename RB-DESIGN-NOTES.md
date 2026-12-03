@@ -1,4 +1,4 @@
-# Notes for rb-design from the MVP mockups
+# Notes for rb-design from the mockups
 
 December 3, 2026. Written while building the mockups in `site/` against rb-design `baa2e59` and the PRD on `ropebreakdotnet-docs` `main` (`e796af1`).
 
@@ -7,7 +7,7 @@ Two lists:
 - **N — new requirements for rb-design.** Components or rules the MVP needs that rb-design does not have. Each has a working proposal in `site/assets/proposed.css` and is shown on `site/components.html`.
 - **Q — unclear or undecided.** Things the PRD does not settle, or where rb-design and the PRD disagree. Most need the owner or a docs change; a few are design calls flagged for review.
 
-Numbers match the yellow notes on each mockup page.
+Numbers match the yellow notes on each mockup page. N1–N16 and Q1–Q23 come from the MVP screens; N17–N26 and Q24–Q46 from the later-feature screens (M3b to P2), listed in their own groups on `index.html`.
 
 ## Where rb-design contradicts the PRD today
 
@@ -134,7 +134,7 @@ Below `lg` (wherever the collapsed menu is used, not just on phones) the search 
 
 ### N15. Things rb-design will need soon after the MVP
 
-Not mocked, but on the M3b roadmap and dependent on rb-design: chart styles and colour tokens for server-rendered SVG charts in light and dark (TR6), share-card templates (F51; marketing's "Card rules" already exist), freshness labels (F27), and the conflict explorer list (F24).
+Now mocked: see N17–N26 below (charts, share cards, freshness, the conflict explorer and the rest).
 
 ### N16. Layout rules the review turned up
 
@@ -148,6 +148,58 @@ From the review at six screen sizes (320 to 1920):
 - **Footer links and other stacked links on phones** get a 40px row; the filter toggle (`<summary>`) is 44px.
 - **rb-design's citation popover can fall off the bottom** of a short window between 576 and about 720px, when neither its left nor right span fits and it can't flip. Proposal: add centred `top` and `bottom` as last fallbacks (`position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, top, bottom`). Applied in `proposed.css` until rb-design has it.
 - **"Not stated" and "None" look absent, not like links** (`.absent`: italic, secondary colour).
+
+## N — later features (M3b to P2)
+
+Each has a proposal in `site/assets/proposed.css` under "LATER FEATURES" and is used on the later-feature screens.
+
+### N17. Chart module (TR6)
+
+`charts.html`, `event-announced.html`, `title-lineage.html`, `wrestler-full.html` and others.
+
+- **Two renderers.** Timelines and columns are inline SVG (`.chart-svg`, viewBox 960 wide). Rankings and distributions are HTML bars (`.chart-bars`), because SVG labels shrink with the chart and can't be read at 320px. TR6 says SVG; Q24 asks whether HTML bars are allowed.
+- **Phones.** The SVG sits in `.chart-scroll` and keeps a minimum width (40rem, 48rem below 768px with larger type), scrolling sideways like a wide table. HTML bars put the bar under its label below 576px.
+- **Every mark is a link** (`<a>` around each `rect` or `circle`, with a `<title>`) to the record behind it. The citations live in a closed **Data and sources** table under each chart, so no source text crowds the marks.
+- **Conflicts are hatched amber** (an SVG pattern per chart; a CSS gradient for HTML bars and legend keys). A disputed date is drawn as the range between the stated values. A vacancy is a dashed empty box (`.mk-gap`); a "no longer listed" item is muted.
+- **Tokens:** four series colours (`--chart-a` navy, `-b` gold, `-c` red, `-d` light blue), a muted grey, gridlines and a "today" line. rb-design should define these for dark mode too.
+- **Chrome:** title, a "Share this chart" link (F51), legend (`.chart-legend`), caption, and the data table. Each chart is a `figure`; the SVG has `role="img"` with `title` and `desc`.
+- **Coverage grid** is a shaded table (`.coverage-grid`), not SVG: it is a table of words.
+
+### N18. Trust labels
+
+`.fresh` (F27: "Checked 2 hours ago", green dot; amber `.is-stale`), `.badge-taped` (F6, always with its cited taping date), `.badge-live`, `.badge-single` ("One source": a dashed outline, used for single-source announced matches and live results), `.badge-media` (article, video, podcast, press release).
+
+### N19. Copy citation (F29)
+
+A link-styled button opening an rb-design `.cite-popover` with the formatted citation in a selectable block (`.copy-cite-text`, `user-select: all`). Without JavaScript you select it; with JavaScript a Copy button is added. Format: the fact, its sources with observed dates, the RopeBreak.net URL and retrieval date. On event pages it sits in a **trust bar** under the title with freshness, What changed and Share.
+
+### N20. Change log (F25)
+
+`.change-log`: a vertical rule with a dot per entry. Plain dot for a change, amber for a conflict opening, dashed for "no longer listed". `del` and `ins` show old and new values.
+
+### N21. News list and mentions (R10, R11)
+
+`.news-list` rows (media badge, source, time, headline link, mentions) and `.mention-list` pills (entity name plus kind, 44px tall on phones). Each mention is a cited claim, so each pill carries a marker on the item page; in lists they don't (same question as Q23).
+
+### N22. Live results and spoiler shield (F8, F7)
+
+`.live-feed` (time column and result). `.spoiler-shield` is a `details` with a dark summary ("Results are hidden. 3 results so far.") and a Show results button; it opens to the normal feed. The shield is a cookie setting, so a plain form turns it on or off.
+
+### N23. Member-opinion zone (TR9)
+
+`.member-zone`: a dashed cream panel labeled **Member opinion**, always last on the page and below every cited field. It holds the rating (`.stars` to show, `.rating-input` radios styled as stars to enter, 44px targets), the rating distribution (plain HTML bars, no rank numbers) and comments (`.comment-list`, an "Error report" badge, a hidden-comment stub). Verified badge (N12) appears beside names.
+
+### N24. Share card (F51)
+
+`.share-card`: 1200×630 proportions, navy with a gold rule, sized in container units so the preview scales. Variants: event, disputed (shows both times and a "Start time disputed" badge: a card never picks a value) and chart. Marketing's card rules should be checked against it. `.code-block` for JSON-LD and API samples.
+
+### N25. Countdown and same-night flag (F3, F2)
+
+`.countdown` (large number, rendered on the server as a calculated value, ticks only with JavaScript) and `.overlap-flag` ("Same night as …") placed under the agenda row's meta. It does not go in the badge column, which squeezes the title.
+
+### N26. Embeds (F54, F55)
+
+`.embed-frame` (widget preview with a header linking back) and `.bot-post` (a Discord message preview). Links in the widget open the site in the top window.
 
 ## Q — unclear or undecided
 
@@ -206,3 +258,30 @@ From the review at six screen sizes (320 to 1920):
 **Theme**
 
 - **Dark mode.** rb-design supports it; the PRD doesn't say whether the site follows the OS setting. Mockups are light only; `components.html` has a dark check of the new pieces.
+
+**Later features (M3b to P2)**
+
+- **Q24. Charts as HTML.** TR6 says charts are SVG. Rankings and distributions are mocked as HTML bars so their labels stay readable on phones, and the PNG share renderer would need to draw them too. Allowed?
+- **Q25. Site-wide "What changed".** F25 is per record. Is there an all-records feed (mocked as a tab), and how is it filtered and paged?
+- **Q26. Does a conflict ever close?** When a source corrects itself so all sources agree, does the conflict leave the explorer, and does What changed log "conflict closed"?
+- **Q27. Failed checks on source pages.** Mocked as public (a hidden failure would make the freshness label misleading). Owner's call.
+- **Q28. On this day: which facts.** Every event, match and title change on the date is too many for AEW's weekly shows. Is there a rule (title changes and PPVs first?) that isn't editorial?
+- **Q29. Event markup for a disputed start.** schema.org `startDate` takes one value. Leave it out, use the earliest (as the ICS feed does), or skip the BroadcastEvent?
+- **Q30. Averages.** "Average match length by show" (chart catalog) is a calculated value. Is an average on the allowed list?
+- **Q31. Ads on the news feed and other later pages.** The Ad policy's table covers news item pages but not the feed, most mentioned, tonight, finder, head-to-head, records or media pages. Mockups assume one below the list or chart.
+- **Q32. Spoiler shield scope.** Does it hide only the live page, or also title changes and new reigns on title and wrestler pages, and for how long after air?
+- **Q33. Name fields without JavaScript.** The match finder's wrestler and opponent boxes need suggestions to be usable; without JS that means a results page to pick from. Acceptable?
+- **Q34. Counting disputed results.** When sources disagree on a winner, does the match count in head-to-head and win/loss? Mocked: counted under neither, with a note.
+- **Q35. Streaks across gaps.** An event with no recorded results inside a streak: does the streak continue, end, or carry a mark?
+- **Q36. Ranking a disputed reign.** Mocked: by its shortest length, drawn as a range. Alternatives: by each value, or left out.
+- **Q37. Current reigns in longest-reign rankings.** Mocked: included, counted to today and marked Current.
+- **Q38. Roster moves from news sites only.** Listed as single-source, or left out until AEW states it ("official sources only" in the brainstorm)?
+- **Q39. Five promotion colours.** Mocked with rb-design's calendar colours (AEW navy, ROH light blue, WWE gold, TNA red, NWA green). Need checking for contrast and colour-blind distinctness, and for not reading as brand colours.
+- **Q40. Age gate.** TR9 requires 13+ to post. Where is it asked: at join, or on first post?
+- **Q41. Editing and deleting comments.** Not specified.
+- **Q42. Renamed venues.** One venue with name variants (mocked with ≈) or one record per name?
+- **Q43. Undated faction membership.** Drawing a bar from the earliest match together is an inference. Mocked as a dashed "date not stated" box. Allowed?
+- **Q44. Ads in embeds.** Is the embeddable calendar a public page under the Ad policy? Mocked with no ads.
+- **Q45. Which filters are "advanced"?** The membership table makes saved views and advanced filters member-only, but the match finder is a public researcher tool. Where is the line?
+- **Q46. Claims API terms.** Pricing, keys, rate limits and which sources' data can be passed on are undecided (P2).
+- **Navigation.** The header has Calendar, Roster, Titles, Subscribe. News (N1), Charts and the researcher tools have no place in it yet; the mockups link them from the index only.

@@ -38,6 +38,19 @@ AEW_PPV = Src("allelitewrestling.com — AEW on PPV", "https://www.allelitewrest
 CAGE = Src("Cagematch", "http://www.cagematch.net/")
 PFDB = Src("ProFightDB", "http://www.profightdb.com/")
 COMMONS = Src("Wikimedia Commons", "https://commons.wikimedia.org/")
+AEW_NEWS = Src("allelitewrestling.com — news", "https://www.allelitewrestling.com/news")
+AEW_PRESS = Src("allelitewrestling.com — press releases", "https://www.allelitewrestling.com/press-releases")
+PWI = Src("PWInsider", "https://www.pwinsider.com/")
+FIGHTFUL = Src("Fightful Wrestling", "https://www.fightful.com/wrestling/")
+WINC = Src("Wrestling Inc.", "https://www.wrestlinginc.com/")
+RSN = Src("Ringside News", "https://www.ringsidenews.com/")
+BOTCH = Src("Botchamania", "#!")
+AEW_YT = Src("AEW on YouTube", "#!")
+ROH_SITE = Src("ringofhonor.com", "https://www.ringofhonor.com/")
+WWE_SITE = Src("wwe.com", "https://www.wwe.com/")
+NETFLIX = Src("Netflix", "https://www.netflix.com/")
+USA = Src("USA Network", "https://www.usanetwork.com/")
+PEACOCK = Src("Peacock", "https://www.peacocktv.com/")
 
 _ids = itertools.count(1)
 
@@ -421,3 +434,29 @@ def page(
         '</table><p class="table-scroll-hint">Scroll the table sideways for more columns.</p></div>',
     )
     return filename, doc
+
+
+# --------------------------------------------------------------------------
+# Later features (M3b+): freshness, copy citation
+# --------------------------------------------------------------------------
+
+
+def fresh(text: str = "Checked 2 hours ago", stale: bool = False, iso: str = "2026-12-03T15:10Z") -> str:
+    """PROPOSED (N18, F27): when the sources behind this page were last fetched."""
+    cls = "fresh is-stale" if stale else "fresh"
+    return f'<span class="{cls}"><span>{esc(text.split(" ", 1)[0])} <time datetime="{iso}">{esc(text.split(" ", 1)[1])}</time></span></span>'
+
+
+def copy_cite(fact: str, srcs, url: str = "https://ropebreak.net/events/aew-worlds-end-2026", label: str = "Cite") -> str:
+    """PROPOSED (N19, F29): a formatted citation to select (no JS) or copy (with JS)."""
+    i = uid("cc")
+    names = "; ".join(f"{s.name} (observed {s.observed})" for s in srcs)
+    text = f"{fact} Sources: {names}. Via RopeBreak.net, {url}, retrieved Dec 3, 2026."
+    return (
+        f'<span class="cite copy-cite"><button type="button" class="copy-cite-btn" popovertarget="{i}">{esc(label)}</button>'
+        f'<span class="cite-popover" popover id="{i}" role="dialog" aria-labelledby="{i}-t">'
+        f'<span class="cite-header"><span class="cite-title" id="{i}-t">Cite this fact</span>'
+        f'<button type="button" class="btn-close" popovertarget="{i}" popovertargetaction="hide" aria-label="Close"></button></span>'
+        f'<span class="d-block px-3 pt-2 pb-1 small text-body-secondary">Select the text to copy it. With JavaScript, a Copy button appears here.</span>'
+        f'<span class="copy-cite-text">{esc(text)}</span></span></span>'
+    )

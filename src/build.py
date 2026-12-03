@@ -11,6 +11,10 @@ import calendar_pages  # noqa: E402
 import event_pages  # noqa: E402
 import other_pages  # noqa: E402
 import record_pages  # noqa: E402
+import trust_pages  # noqa: E402
+import news_pages  # noqa: E402
+import depth_pages  # noqa: E402
+import later_pages  # noqa: E402
 from lib import esc, page, reset_ids  # noqa: E402
 
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
@@ -60,10 +64,52 @@ INDEX = [
     ]),
 ]
 
+# After the MVP: everything else the PRD, brainstorm and technical requirements describe.
+LATER = [
+    ("Trust, sharing and first charts (M3b)", [
+        ("event-announced.html", "Event · announced card", "F5, F6, F27, F29, F53", "M3b", "Cited card, one-source and no-longer-listed matches, card-build chart, tickets"),
+        ("changes.html", "What changed", "F25", "M3b", "A record's claim history, newest first"),
+        ("conflicts.html", "Conflict explorer", "F24, F30", "M3b", "Every open conflict; conflicts by source pair; agreement share"),
+        ("source.html", "Source page", "F26, F27", "M3b", "TBS program guide: coverage, counts, recent checks"),
+        ("on-this-day.html", "On this day", "F16", "M3b", "Dec 3 across years, timeline, text to post"),
+        ("charts.html", "Charts", "TR6", "M3b", "Broadcast week grid, coverage grid, match length by show"),
+        ("share.html", "Share cards and markup", "F51, F52", "M3b", "Open Graph cards incl. a conflict; JSON-LD"),
+    ]),
+    ("News and live results (N1, N2, N4)", [
+        ("news.html", "News", "R10", "N1", "Feed with promotion, source and media filters"),
+        ("news-item.html", "News item", "R10, R11", "N1", "Headline, source, link out, cited mentions, unresolved count"),
+        ("most-mentioned.html", "Most mentioned", "R12, F33, F34", "N2", "24 h / 7 d / 30 d, ranking over time"),
+        ("event-live.html", "Live results + spoiler shield", "F8, F7", "N4", "Single-source results; shield on"),
+    ]),
+    ("Researcher tools and careers (D4, D5)", [
+        ("match-finder.html", "Match finder", "F15", "D4", "GET form, shareable URL, results with conflicts"),
+        ("head-to-head.html", "Head-to-head", "F14", "D4", "Counts with inputs, meetings over time"),
+        ("records.html", "Records and streaks", "F17", "D4", "Longest reigns incl. a disputed range, streaks"),
+        ("title-lineage.html", "Title lineage", "F13", "D4", "Reigns, a vacancy gap, a disputed start, interim lane"),
+        ("roster-moves.html", "Roster moves", "F21", "D5", "Official moves log, moves per month"),
+        ("wrestler-full.html", "Wrestler · with later features", "F20, F34, R11, F63, F48", "D5–N5", "Career strip, win/loss, In the news, member rating"),
+    ]),
+    ("More promotions (Phase 3)", [
+        ("events-agenda-all.html", "Calendar · five promotions", "M4–M8, F2", "M4–M8", "Promotion colours, same-night flags, official-vs-official conflict"),
+    ]),
+    ("Membership, media and community (Phase 4)", [
+        ("media.html", "Video and podcasts", "F36, F35", "N3", "Botchamania, podcasts, official videos (Maybe)"),
+        ("match-community.html", "Match · comments and ratings", "F42, F48", "N5", "Member-opinion zone, star rating, error report"),
+        ("saved-views.html", "Saved views", "Members table, F9", "M9+", "Stored URLs; alerts are calendar feeds"),
+    ]),
+    ("Maybes and P2 (not scheduled)", [
+        ("tonight.html", "Tonight + countdown", "F1, F2, F3, F6", "Maybe", "Today's broadcasts, next-PPV countdown, taped badge"),
+        ("venue.html", "Venue", "F18", "Maybe", "Shows at a venue, name variants"),
+        ("team-timeline.html", "Faction timeline", "F19", "Maybe", "Membership bars, missing and disputed dates"),
+        ("embed.html", "Embeds and Discord bot", "F54, F55", "Maybe", "Calendar widget, bot post"),
+        ("api.html", "Claims API", "P2, F57", "P2", "Send claims; read cited data"),
+    ]),
+]
+
 
 def index_page():
     groups = []
-    for g, items in INDEX:
+    for g, items in INDEX + LATER:
         rows = "".join(
             f'<tr><td><a href="{f}">{esc(t)}</a></td><td class="small" data-label="Req.">{r}</td><td class="small stat" data-label="Milestone">{m}</td><td class="small">{esc(d)}</td></tr>'
             for f, t, r, m, d in items
@@ -74,8 +120,8 @@ def index_page():
             f"<tbody>{rows}</tbody></table></div>"
         )
     body = f"""
-<h1 class="display-6 text-marquee mb-2">RopeBreak.net MVP mockups</h1>
-<p class="lead" style="max-width: 48rem">Every screen the public beta (M3) needs, the AEW record pages it stands on (D1–D3), and the M9 membership screens the PRD calls MVP.
+<h1 class="display-6 text-marquee mb-2">RopeBreak.net mockups</h1>
+<p class="lead" style="max-width: 48rem">Every screen the public beta (M3) needs, the AEW record pages it stands on (D1–D3), the M9 membership screens the PRD calls MVP, and, after them, every later feature in the docs: M3b, News, the researcher tools, Phases 3 and 4, the Maybes and P2.
 Built with rb-design (rb-bootstrap, commit <code>baa2e59</code>) and no JavaScript. Yellow notes are annotations, not product UI.</p>
 <p class="small">Today in the mockups is Thursday, December 3, 2026. Names other than Jon Moxley's are invented; all data is sample data.
 Open questions and new rb-design requirements are in <code>RB-DESIGN-NOTES.md</code> in the repo.</p>
@@ -99,7 +145,7 @@ def anchor_variant():
 
 def main():
     builders = (
-        calendar_pages.PAGES + event_pages.PAGES + record_pages.PAGES + other_pages.PAGES + [index_page, anchor_variant]
+        calendar_pages.PAGES + event_pages.PAGES + record_pages.PAGES + other_pages.PAGES + trust_pages.PAGES + news_pages.PAGES + depth_pages.PAGES + later_pages.PAGES + [index_page, anchor_variant]
     )
     for b in builders:
         reset_ids()
