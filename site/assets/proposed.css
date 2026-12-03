@@ -1,0 +1,555 @@
+/*
+ * proposed.css: components the mockups need that rb-design does not have yet.
+ *
+ * Everything here is a PROPOSAL for rb-design, written against its tokens
+ * (--bs-*, --color-*). Each block names the RB-DESIGN-NOTES.md item it belongs
+ * to. When rb-design ships an equivalent, delete the block here and switch the
+ * markup to rb-design's class.
+ *
+ * No JavaScript anywhere: popovers use the Popover API, hover previews use CSS.
+ */
+
+/* ---------------------------------------------------------------------------
+ * N1 · Small conflict marker ("give")
+ * The agreed part of a value is shown normally; a small marker beside it
+ * reveals the finer values sources disagree on. Hover or keyboard focus shows a
+ * preview (CSS only); click or tap opens the full popover (Popover API).
+ * ------------------------------------------------------------------------- */
+.cite-give {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.cite-give-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 0.15rem;
+  margin-inline-start: 0.1rem;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bs-warning-text-emphasis);
+  vertical-align: baseline;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.cite-give-marker::before {
+  display: inline-block;
+  min-width: 1.1em;
+  padding: 0.1em 0.2em;
+  content: "\2248"; /* ≈ */
+  background: var(--bs-warning-bg-subtle);
+  border: 1px dashed var(--bs-warning-border-subtle);
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.cite-give-marker:hover::before,
+.cite-give-marker:focus-visible::before,
+.cite-give-marker[aria-expanded="true"]::before {
+  border-style: solid;
+  border-color: var(--bs-warning);
+}
+
+.cite-give-preview {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-start: 0;
+  z-index: 1070;
+  display: none;
+  width: max-content;
+  max-width: 18rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--bs-body-color);
+  white-space: normal;
+  pointer-events: none;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-warning-border-subtle);
+  border-top: 3px solid var(--bs-warning);
+  border-radius: var(--bs-border-radius);
+  box-shadow: var(--bs-box-shadow);
+}
+
+.cite-give-preview dt {
+  font-weight: 700;
+}
+
+.cite-give-preview dd {
+  margin: 0;
+}
+
+@media (hover: hover) {
+  .cite-give:hover .cite-give-preview {
+    display: block;
+  }
+}
+
+.cite-give:has(.cite-give-marker:focus-visible) .cite-give-preview {
+  display: block;
+}
+
+.cite-give:has([popover]:popover-open) .cite-give-preview {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * N2 · Calendar status badges: Time TBA, No longer listed, Disputed
+ * ------------------------------------------------------------------------- */
+.badge-tba {
+  color: var(--bs-body-color);
+  background: transparent;
+  border: 1px dashed var(--bs-secondary-color);
+}
+
+.badge-unlisted {
+  color: var(--bs-body-color);
+  background: var(--bs-secondary-bg);
+  border: 1px solid var(--bs-border-color);
+}
+
+.calendar-event.is-unlisted,
+.calendar-agenda-item.is-unlisted {
+  opacity: 0.8;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    rgba(127, 127, 127, 0.12) 6px 8px
+  );
+}
+
+/* Start-only timed event (no source states a length). Fixed short height and
+ * an open, fading lower edge so it does not imply an end time. */
+.calendar-column .calendar-event.is-start-only {
+  --bs-calendar-end: calc(var(--bs-calendar-start) + 0.75);
+
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+ * N3 · Ad slots (reserved space, labelled, unlike content)
+ * ------------------------------------------------------------------------- */
+.ad-slot {
+  display: grid;
+  place-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  max-width: var(--ad-w, 728px);
+  min-height: var(--ad-h, 90px);
+  margin-inline: auto;
+  padding: 0.5rem;
+  color: var(--bs-secondary-color);
+  background: repeating-linear-gradient(45deg, var(--bs-tertiary-bg) 0 10px, var(--bs-secondary-bg) 10px 20px);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.ad-slot-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ad-slot-size {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 767.98px) {
+  .ad-slot {
+    --ad-w: 320px;
+    --ad-h: 100px;
+  }
+
+  .ad-slot.ad-slot-rect {
+    --ad-h: 250px;
+    --ad-w: 300px;
+  }
+}
+
+.ad-wrap {
+  padding-block: 1.5rem;
+}
+
+/* Anchor bar experiment (phones only). Must not cover the tip jar. */
+.ad-anchor {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1020;
+  display: none;
+  padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+  background: var(--bs-body-bg);
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.ad-anchor .ad-slot {
+  --ad-w: 320px;
+  --ad-h: 50px;
+
+  min-height: 50px;
+}
+
+@media (max-width: 767.98px) {
+  .has-ad-anchor .ad-anchor {
+    display: block;
+  }
+
+  .has-ad-anchor .tip-jar {
+    inset-block-end: calc(66px + env(safe-area-inset-bottom));
+  }
+
+  .has-ad-anchor {
+    padding-bottom: 66px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * N4 · Tip jar (small, bottom corner, plain link)
+ * ------------------------------------------------------------------------- */
+.tip-jar {
+  position: fixed;
+  inset-inline-end: calc(0.75rem + env(safe-area-inset-right));
+  inset-block-end: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 1030;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--bs-navy, #0a1b3d);
+  text-decoration: none;
+  background: #d4af37;
+  border: 1px solid #b8941f;
+  border-radius: var(--bs-border-radius-sm);
+  box-shadow: var(--bs-box-shadow-sm);
+}
+
+.tip-jar:hover,
+.tip-jar:focus-visible {
+  color: #0a1b3d;
+  background: #e6c769;
+}
+
+/* ---------------------------------------------------------------------------
+ * N5 · Licensed image figure (CC / public domain with attribution beside it)
+ * and the no-image state
+ * ------------------------------------------------------------------------- */
+.figure-licensed {
+  margin: 0;
+}
+
+.figure-licensed .img-slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--img-ratio, 4 / 5);
+  overflow: hidden;
+  color: var(--bs-secondary-color);
+  background:
+    radial-gradient(circle at 50% 38%, var(--bs-secondary-bg) 0 18%, transparent 18.5%),
+    radial-gradient(ellipse at 50% 100%, var(--bs-secondary-bg) 0 42%, transparent 42.5%),
+    var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.figure-licensed .img-slot span {
+  padding: 0.15rem 0.4rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.6875rem;
+  background: var(--bs-body-bg);
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.figure-licensed figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--bs-secondary-color);
+}
+
+.img-none {
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--img-ratio, 4 / 5);
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  text-align: center;
+  background: var(--bs-body-bg);
+  border: 1px dashed var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.img-none .initials {
+  display: block;
+  font-family: var(--bs-font-display, sans-serif);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--bs-border-color);
+}
+
+/* ---------------------------------------------------------------------------
+ * N6 · Coverage note (required on every page)
+ * ------------------------------------------------------------------------- */
+.coverage-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border-inline-start: 3px solid var(--bs-primary);
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.coverage-note strong {
+  color: var(--bs-body-color);
+}
+
+/* ---------------------------------------------------------------------------
+ * N7 · Calculated value disclosure (shows its cited inputs)
+ * ------------------------------------------------------------------------- */
+.calc-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+}
+
+.calc-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  font-size: 0.75em;
+  color: var(--bs-secondary-color);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.calc-marker::before {
+  padding: 0 0.25em;
+  font-family: var(--bs-font-monospace);
+  content: "f(x)";
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.calc-marker:hover::before,
+.calc-marker:focus-visible::before {
+  color: var(--bs-primary-text-emphasis);
+  border-color: var(--bs-primary);
+}
+
+.calc-popover {
+  width: min(22rem, 92vw);
+  padding: 0;
+  margin: auto;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-top: 3px solid var(--bs-secondary-color);
+  border-radius: var(--bs-border-radius);
+  box-shadow: var(--bs-box-shadow);
+}
+
+.calc-popover .calc-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.calc-popover .calc-body {
+  padding: 0.5rem 0.75rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * N8 · Affiliate / where-to-watch list
+ * ------------------------------------------------------------------------- */
+.watch-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.watch-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.watch-list > li:first-child {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.badge-affiliate {
+  font-weight: 600;
+  color: var(--bs-body-color);
+  background: transparent;
+  border: 1px solid var(--bs-border-color);
+}
+
+/* ---------------------------------------------------------------------------
+ * N9 · Roster / record grid tiles
+ * ------------------------------------------------------------------------- */
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.roster-tile {
+  position: relative;
+}
+
+.roster-tile a.stretched {
+  font-weight: 600;
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.roster-tile a.stretched::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.roster-tile:hover a.stretched {
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+ * N10 · Search box in the navbar + result groups
+ * ------------------------------------------------------------------------- */
+.site-search {
+  display: flex;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.site-search .form-control {
+  min-width: 0;
+}
+
+.result-alias {
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+}
+
+.result-alias mark {
+  padding: 0 0.15em;
+  color: inherit;
+  background: var(--bs-warning-bg-subtle);
+}
+
+/* ---------------------------------------------------------------------------
+ * N11 · Filter form (GET) above the calendar
+ * ------------------------------------------------------------------------- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: end;
+}
+
+.filter-bar fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.filter-bar legend {
+  float: none;
+  width: auto;
+  padding: 0;
+  margin: 0 0.25rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bs-secondary-color);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------------------------
+ * N12 · Verified badge (M9)
+ * ------------------------------------------------------------------------- */
+.badge-verified {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: #0a1b3d;
+  background: #d4af37;
+}
+
+.badge-verified::before {
+  content: "\2713";
+}
+
+/* ---------------------------------------------------------------------------
+ * N13 · Timeline-ish reign gap row
+ * ------------------------------------------------------------------------- */
+.row-gap-vacant td {
+  font-style: italic;
+  color: var(--bs-secondary-color);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--bs-tertiary-bg) 6px 12px);
+}
+
+/* ---------------------------------------------------------------------------
+ * PWA safe areas for the sticky navbar
+ * ------------------------------------------------------------------------- */
+.site-nav {
+  padding-top: env(safe-area-inset-top);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+/* ---------------------------------------------------------------------------
+ * N14 · Claim qualifier label: Billed, Storyline, Real life
+ * ------------------------------------------------------------------------- */
+.q-label {
+  display: inline-block;
+  padding: 0 0.3em;
+  margin-inline-start: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--bs-secondary-color);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  vertical-align: 0.1em;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}

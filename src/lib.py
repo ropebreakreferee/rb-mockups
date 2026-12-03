@@ -1,0 +1,340 @@
+"""Helpers and the page layout for the RopeBreak.net mockups.
+
+Every page is plain, server-renderable HTML using rb-design (rb-bootstrap) classes,
+plus the proposed components in site/assets/proposed.css. No JavaScript.
+"""
+
+from __future__ import annotations
+
+import html
+import itertools
+from dataclasses import dataclass
+
+esc = html.escape
+
+# --------------------------------------------------------------------------
+# Sources (sample observations; mockups only)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Src:
+    name: str
+    url: str
+    observed: str = "Dec 3, 2026"
+
+
+TBS = Src("TBS program guide", "https://www.tbs.com/tv-schedule")
+TNT = Src("TNT program guide", "https://www.tntdrama.com/tv-schedule")
+HBO = Src("HBO Max — AEW", "https://www.hbomax.com/aew")
+AEW_EVENTS = Src("allelitewrestling.com — events", "https://www.allelitewrestling.com/events")
+AEW_EVENT = Src("allelitewrestling.com — event page", "https://www.allelitewrestling.com/events/31")
+AEW_PREVIEW = Src("allelitewrestling.com — preview", "https://www.allelitewrestling.com/news/")
+AEW_RESULTS = Src("allelitewrestling.com — results", "https://www.allelitewrestling.com/news/")
+AEW_ROSTER = Src("allelitewrestling.com — roster", "https://www.allelitewrestling.com/roster")
+AEW_TITLES = Src("allelitewrestling.com — championship history", "https://www.allelitewrestling.com/aew-championship-histories")
+AEW_PPV = Src("allelitewrestling.com — AEW on PPV", "https://www.allelitewrestling.com/aew-on-ppv")
+CAGE = Src("Cagematch", "http://www.cagematch.net/")
+PFDB = Src("ProFightDB", "http://www.profightdb.com/")
+COMMONS = Src("Wikimedia Commons", "https://commons.wikimedia.org/")
+
+_ids = itertools.count(1)
+
+
+def uid(prefix: str = "c") -> str:
+    return f"{prefix}{next(_ids)}"
+
+
+def reset_ids() -> None:
+    global _ids
+    _ids = itertools.count(1)
+
+
+# --------------------------------------------------------------------------
+# Citations (rb-design .cite, unchanged markup)
+# --------------------------------------------------------------------------
+
+
+def cite(srcs: list[Src] | tuple[Src, ...], field: str = "") -> str:
+    """One rb-design citation marker. No archived-copy link: archives are never public."""
+    i = uid()
+    n = len(srcs)
+    label = f"{n} source" + ("" if n == 1 else "s")
+    aria = f"Sources for {field}: {label}" if field else label
+    count = "" if n == 1 else str(n)
+    items = "".join(
+        f'<span class="cite-item" role="listitem"><a class="cite-source" href="{esc(s.url)}" '
+        f'rel="nofollow noopener" target="_blank">{esc(s.name)}</a>'
+        f'<span class="cite-meta"><span>Observed {esc(s.observed)}</span></span></span>'
+        for s in srcs
+    )
+    return (
+        f'<span class="cite"><button type="button" class="cite-marker" popovertarget="{i}" '
+        f'aria-label="{esc(aria)}"><span class="cite-count" aria-hidden="true">{count}</span></button>'
+        f'<span class="cite-popover" popover id="{i}" role="dialog" aria-labelledby="{i}-t">'
+        f'<span class="cite-header"><span class="cite-title" id="{i}-t">{label}</span>'
+        f'<button type="button" class="btn-close" popovertarget="{i}" popovertargetaction="hide" '
+        f'aria-label="Close"></button></span><span class="cite-list" role="list">{items}</span>'
+        f'<span class="cite-footer"><a href="sources.html">How sources work</a></span></span></span>'
+    )
+
+
+def val(text: str, srcs, field: str = "") -> str:
+    """A cited value: text then its marker. `text` is raw HTML."""
+    return f'<span class="cite-value">{text}{cite(srcs, field)}</span>'
+
+
+def conflict(field: str, values: list[tuple[str, list[Src]]]) -> str:
+    """rb-design .cite-conflict: every value visible, each with its sources."""
+    parts = []
+    for k, (text, srcs) in enumerate(values):
+        if k:
+            parts.append('<span class="cite-conflict-sep" aria-hidden="true">/</span>')
+        parts.append(f'<span class="cite-conflict-value">{text}{cite(srcs, field)}</span>')
+    return (
+        '<span class="cite-conflict"><span class="badge text-bg-warning">Conflict</span>'
+        f'<span class="visually-hidden">Sources disagree on the {esc(field)}:</span>{"".join(parts)}</span>'
+    )
+
+
+def give(agreed: str, agreed_srcs, field: str, finer: str, values: list[tuple[str, list[Src]]]) -> str:
+    """PROPOSED (N1): agreed part shown, small marker reveals the finer disagreement."""
+    i = uid("g")
+    prev = "".join(f'<span class="d-block">{t} — {esc(", ".join(s.name for s in ss))}</span>' for t, ss in values)
+    rows = "".join(
+        f'<span class="d-block mb-1" role="listitem"><strong>{t}</strong>{cite(ss, finer)}</span>' for t, ss in values
+    )
+    return (
+        f'<span class="cite-value">{agreed}{cite(agreed_srcs, field)}</span>'
+        f'<span class="cite cite-give"><button type="button" class="cite-give-marker" popovertarget="{i}" '
+        f'aria-label="Sources differ on the {esc(finer)}: show values"></button>'
+        f'<span class="cite-give-preview" aria-hidden="true"><span class="d-block fw-bold">Sources differ on the {esc(finer)}</span>{prev}</span>'
+        f'<span class="cite-popover" popover id="{i}" role="dialog" aria-labelledby="{i}-t">'
+        f'<span class="cite-header"><span class="cite-title" id="{i}-t">Sources differ on the {esc(finer)}</span>'
+        f'<button type="button" class="btn-close" popovertarget="{i}" popovertargetaction="hide" aria-label="Close"></button></span>'
+        f'<span class="d-block px-3 py-2 small">All sources agree on <strong>{agreed}</strong>. On the {esc(finer)} they say:</span>'
+        f'<span class="d-block px-3 pb-2 small" role="list">{rows}</span></span></span>'
+    )
+
+
+def calc(text: str, title: str, inputs_html: str) -> str:
+    """PROPOSED (N7): a calculated value that shows its cited inputs."""
+    import re
+
+    i = uid("k")
+    # phrasing content only: block tags inside a <p> would break the parse
+    inputs_html = re.sub(r"<(p|ul)\b([^>]*)>", r'<span class="d-block"\2>', inputs_html)
+    inputs_html = re.sub(r"<li\b([^>]*)>", r'<span class="d-block">· ', inputs_html)
+    inputs_html = re.sub(r"</(p|ul|li)>", "</span>", inputs_html)
+    return (
+        f'<span class="calc-value">{text}<button type="button" class="calc-marker" popovertarget="{i}" '
+        f'aria-label="How {esc(title)} is calculated"></button>'
+        f'<span class="calc-popover" popover id="{i}" role="dialog" aria-labelledby="{i}-t">'
+        f'<span class="calc-head"><span id="{i}-t">Calculated: {esc(title)}</span>'
+        f'<button type="button" class="btn-close" popovertarget="{i}" popovertargetaction="hide" aria-label="Close"></button></span>'
+        f'<span class="calc-body d-block">{inputs_html}</span></span></span>'
+    )
+
+
+def badge_cited(label: str, cls: str, srcs, field: str) -> str:
+    return f'<span><span class="badge {cls}">{label}</span>{cite(srcs, field)}</span>'
+
+
+def tba() -> str:
+    return '<span class="badge badge-tba">Time TBA</span>'
+
+
+def ad(kind: str = "banner", note: str = "") -> str:
+    cls = "ad-slot ad-slot-rect" if kind == "rect" else "ad-slot"
+    size = "300×250 phone · 728×90 desktop" if kind == "rect" else "320×100 phone · 728×90 desktop"
+    n = f'<span class="small">{esc(note)}</span>' if note else ""
+    return (
+        f'<aside class="ad-wrap" aria-label="Advertisement"><div class="{cls}">'
+        f'<span class="ad-slot-label">Advertisement</span><span class="ad-slot-size">{size}</span>{n}</div></aside>'
+    )
+
+
+def img(label: str, caption: str = "", ratio: str = "4 / 5") -> str:
+    """PROPOSED (N5): licensed image slot with attribution beside it."""
+    cap = caption or (
+        'Photo: <a href="#!">[author]</a>, '
+        '<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
+        'via <a href="#!">Wikimedia Commons</a>. Resized by RopeBreak.net.'
+    )
+    return (
+        f'<figure class="figure-licensed" style="--img-ratio: {ratio}">'
+        f'<div class="img-slot" role="img" aria-label="{esc(label)}"><span>CC image</span></div>'
+        f"<figcaption>{cap}</figcaption></figure>"
+    )
+
+
+def no_img(initials: str, ratio: str = "4 / 5") -> str:
+    return (
+        f'<div class="img-none" style="--img-ratio: {ratio}"><span><span class="initials" aria-hidden="true">'
+        f'{esc(initials)}</span>No licensed image</span></div>'
+    )
+
+
+def note(text: str) -> str:
+    """Mockup annotation (yellow). Not product UI."""
+    return f'<div class="mk-note" role="note">{text}</div>'
+
+
+def coverage_note() -> str:
+    return (
+        '<p class="coverage-note mb-0"><span><strong>Covers AEW only</strong> during the public beta. '
+        "ROH, WWE, TNA and NWA come later.</span>"
+        '<a href="coverage.html">What we cover and from which sources</a></p>'
+    )
+
+
+# --------------------------------------------------------------------------
+# Layout
+# --------------------------------------------------------------------------
+
+NAV = [
+    ("events", "Calendar", "events-week.html"),
+    ("roster", "Roster", "roster.html"),
+    ("titles", "Titles", "titles.html"),
+    ("subscribe", "Subscribe", "subscribe.html"),
+]
+
+SEARCH_ICON = (
+    '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+    'stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>'
+)
+
+
+def navbar(active: str, q: str = "", member: bool = False) -> str:
+    items = "".join(
+        f'<li class="nav-item"><a class="nav-link{" active" if key == active else ""}" '
+        f'{"aria-current=\"page\" " if key == active else ""}href="{href}">{label}</a></li>'
+        for key, label, href in NAV
+    )
+    account = (
+        '<a class="nav-link" href="account.html">Account</a>'
+        if member
+        else '<a class="nav-link" href="signin.html">Sign in</a>'
+    )
+    return f"""
+<nav class="navbar navbar-expand-lg bg-navy site-nav sticky-top" data-bs-theme="dark" aria-label="Main">
+  <div class="container-xl">
+    <a class="navbar-brand" href="index.html"><img src="assets/img/ropebreak-banner-compact.svg" alt="RopeBreak.net" height="32"></a>
+    <input type="checkbox" class="navbar-toggler-check" id="nav-main">
+    <label class="navbar-toggler" for="nav-main"><span class="navbar-toggler-icon"></span><span class="visually-hidden">Menu</span></label>
+    <div class="navbar-collapse">
+      <ul class="navbar-nav me-auto">{items}</ul>
+      <form class="site-search my-2 my-lg-0 me-lg-3" role="search" action="search.html" method="get">
+        <label class="visually-hidden" for="q-nav">Search wrestlers, teams, titles, shows</label>
+        <input class="form-control form-control-sm" type="search" id="q-nav" name="q" value="{esc(q)}" placeholder="Wrestler, team, title or show" autocomplete="off">
+        <button class="btn btn-sm btn-primary" type="submit" aria-label="Search">{SEARCH_ICON}</button>
+      </form>
+      <ul class="navbar-nav"><li class="nav-item">{account}</li></ul>
+    </div>
+  </div>
+</nav>"""
+
+
+def footer() -> str:
+    return """
+<footer class="bg-navy text-cream mt-5 pt-5 pb-6" data-bs-theme="dark">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <img src="assets/img/ropebreak-banner-compact.svg" alt="RopeBreak.net" height="28" class="mb-3">
+        <p class="small text-body-secondary mb-2">An unofficial fan site. Facts come from the sources we cite; we never act as a source ourselves.</p>
+        <p class="small text-body-secondary mb-0">Promotion names and show titles are used only to identify them.</p>
+      </div>
+      <div class="col-6 col-md-2">
+        <h2 class="h6 text-uppercase ls-wide">Browse</h2>
+        <ul class="list-unstyled small">
+          <li><a href="events-week.html">Calendar</a></li>
+          <li><a href="roster.html">Roster</a></li>
+          <li><a href="titles.html">Titles</a></li>
+          <li><a href="promotion.html">AEW</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <h2 class="h6 text-uppercase ls-wide">Data</h2>
+        <ul class="list-unstyled small">
+          <li><a href="coverage.html">Coverage</a></li>
+          <li><a href="sources.html">How sources work</a></li>
+          <li><a href="subscribe.html">Calendar feeds</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <h2 class="h6 text-uppercase ls-wide">Support</h2>
+        <ul class="list-unstyled small">
+          <li><a href="https://shop.ropebreak.net/">Shop</a></li>
+          <li><a href="#!">Tip jar</a></li>
+          <li><a href="join.html">Membership</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <h2 class="h6 text-uppercase ls-wide">Site</h2>
+        <ul class="list-unstyled small">
+          <li><a href="#!">Privacy policy</a></li>
+          <li><a href="#!">Terms</a></li>
+          <li><a href="#!">Ad disclosures</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>"""
+
+
+def page(
+    filename: str,
+    title: str,
+    body: str,
+    active: str = "",
+    q: str = "",
+    member: bool = False,
+    ads: bool = True,
+    tip: bool = True,
+    anchor_ad: bool = False,
+    container: bool = True,
+    desc: str = "",
+) -> tuple[str, str]:
+    inner = f'<div class="container-xl py-4">{body}</div>' if container else body
+    tipjar = (
+        '<a class="tip-jar" href="#!" rel="noopener"><span aria-hidden="true">🪙</span>Tip jar</a>' if tip else ""
+    )
+    anchor = (
+        '<div class="ad-anchor" aria-label="Advertisement"><div class="ad-slot"><span class="ad-slot-label">Advertisement</span>'
+        '<span class="ad-slot-size">320×50 anchor (experiment)</span></div></div>'
+        if anchor_ad
+        else ""
+    )
+    body_cls = ' class="has-ad-anchor"' if anchor_ad else ""
+    doc = f"""<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(title)} · RopeBreak.net</title>
+<meta name="description" content="{esc(desc or title)}">
+<meta name="theme-color" content="#0a1b3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="assets/img/site.webmanifest">
+<link rel="stylesheet" href="assets/rb-design/rb-bootstrap.css">
+<link rel="stylesheet" href="assets/proposed.css">
+<link rel="stylesheet" href="assets/mockup.css">
+</head>
+<body{body_cls}>
+<a class="visually-hidden-focusable" href="#main">Skip to content</a>
+<div class="mk-banner">MOCKUP · sample data for layout only, not cited facts · <a href="index.html">all screens</a></div>
+{navbar(active, q, member)}
+<main id="main">
+{inner}
+</main>
+{footer()}
+{tipjar}
+{anchor}
+</body>
+</html>
+"""
+    return filename, doc

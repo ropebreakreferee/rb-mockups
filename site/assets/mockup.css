@@ -1,0 +1,60 @@
+/* mockup.css: scaffolding for the mockups only. Never part of the product. */
+
+.mk-banner {
+  padding: 0.3rem 0.75rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.75rem;
+  color: #0a1b3d;
+  text-align: center;
+  background: repeating-linear-gradient(135deg, #e6c769 0 12px, #d9cdb0 12px 24px);
+}
+
+.mk-banner a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.mk-note {
+  position: relative;
+  padding: 0.6rem 0.8rem 0.6rem 2.2rem;
+  margin: 1rem 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #3b2f00;
+  background: #fff4c2;
+  border: 1px dashed #b8941f;
+  border-radius: 2px;
+}
+
+.mk-note::before {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.7rem;
+  font-weight: 800;
+  content: "✎";
+}
+
+.mk-note code {
+  color: #6a3d00;
+}
+
+[data-bs-theme="dark"] .mk-note {
+  color: #fff4c2;
+  background: #3b2f00;
+}
+
+.mk-index-card h3 {
+  font-size: 1.25rem;
+}
+
+.mk-shot {
+  width: 100%;
+  border: 1px solid var(--bs-border-color);
+}
+
+@media print {
+  .mk-banner,
+  .mk-note {
+    display: none;
+  }
+}

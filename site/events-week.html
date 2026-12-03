@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Broadcast calendar — week of Nov 30 · RopeBreak.net</title>
+<meta name="description" content="Broadcast calendar — week of Nov 30">
+<meta name="theme-color" content="#0a1b3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="assets/img/site.webmanifest">
+<link rel="stylesheet" href="assets/rb-design/rb-bootstrap.css">
+<link rel="stylesheet" href="assets/proposed.css">
+<link rel="stylesheet" href="assets/mockup.css">
+</head>
+<body>
+<a class="visually-hidden-focusable" href="#main">Skip to content</a>
+<div class="mk-banner">MOCKUP · sample data for layout only, not cited facts · <a href="index.html">all screens</a></div>
+
+<nav class="navbar navbar-expand-lg bg-navy site-nav sticky-top" data-bs-theme="dark" aria-label="Main">
+  <div class="container-xl">
+    <a class="navbar-brand" href="index.html"><img src="assets/img/ropebreak-banner-compact.svg" alt="RopeBreak.net" height="32"></a>
+    <input type="checkbox" class="navbar-toggler-check" id="nav-main">
+    <label class="navbar-toggler" for="nav-main"><span class="navbar-toggler-icon"></span><span class="visually-hidden">Menu</span></label>
+    <div class="navbar-collapse">
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link active" aria-current="page" href="events-week.html">Calendar</a></li><li class="nav-item"><a class="nav-link" href="roster.html">Roster</a></li><li class="nav-item"><a class="nav-link" href="titles.html">Titles</a></li><li class="nav-item"><a class="nav-link" href="subscribe.html">Subscribe</a></li></ul>
+      <form class="site-search my-2 my-lg-0 me-lg-3" role="search" action="search.html" method="get">
+        <label class="visually-hidden" for="q-nav">Search wrestlers, teams, titles, shows</label>
+        <input class="form-control form-control-sm" type="search" id="q-nav" name="q" value="" placeholder="Wrestler, team, title or show" autocomplete="off">
+        <button class="btn btn-sm btn-primary" type="submit" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></button>
+      </form>
+      <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="signin.html">Sign in</a></li></ul>
+    </div>
+  </div>
+</nav>
+<main id="main">
+<div class="container-xl py-4">
+<h1 class="visually-hidden">Broadcast calendar</h1>
+
+<details class="mb-3 border-bottom pb-2"><summary class="small fw-semibold">Filters: AEW · all types</summary>
+<form class="filter-bar mt-2" action="events-week.html" method="get" aria-label="Filter broadcasts">
+  <input type="hidden" name="view" value="week">
+  <fieldset><legend>Promotion</legend><div class="form-check form-check-inline me-0"><input class="form-check-input" type="checkbox" name="promotion" value="aew" id="f-AEW" checked><label class="form-check-label" for="f-AEW">AEW</label></div><div class="form-check form-check-inline me-0"><input class="form-check-input" type="checkbox" name="promotion" value="roh" id="f-ROH" disabled><label class="form-check-label" for="f-ROH">ROH <span class="text-body-secondary small">(later)</span></label></div><div class="form-check form-check-inline me-0"><input class="form-check-input" type="checkbox" name="promotion" value="wwe" id="f-WWE" disabled><label class="form-check-label" for="f-WWE">WWE <span class="text-body-secondary small">(later)</span></label></div><div class="form-check form-check-inline me-0"><input class="form-check-input" type="checkbox" name="promotion" value="tna" id="f-TNA" disabled><label class="form-check-label" for="f-TNA">TNA <span class="text-body-secondary small">(later)</span></label></div><div class="form-check form-check-inline me-0"><input class="form-check-input" type="checkbox" name="promotion" value="nwa" id="f-NWA" disabled><label class="form-check-label" for="f-NWA">NWA <span class="text-body-secondary small">(later)</span></label></div></fieldset>
+  <fieldset><legend>Type</legend><div class="form-check form-check-inline me-0"><input class="form-check-input calendar-filter-check" type="checkbox" name="type" value="navy" id="t-weekly" checked><label class="form-check-label" for="t-weekly"><span class="calendar-swatch calendar-event-navy"></span> Weekly show</label></div><div class="form-check form-check-inline me-0"><input class="form-check-input calendar-filter-check" type="checkbox" name="type" value="info" id="t-special" checked><label class="form-check-label" for="t-special"><span class="calendar-swatch calendar-event-info"></span> Special event</label></div><div class="form-check form-check-inline me-0"><input class="form-check-input calendar-filter-check" type="checkbox" name="type" value="primary" id="t-ppv" checked><label class="form-check-label" for="t-ppv"><span class="calendar-swatch calendar-event-primary"></span> PPV / PLE</label></div><div class="form-check form-check-inline me-0"><input class="form-check-input calendar-filter-check" type="checkbox" name="type" value="secondary" id="t-preshow" checked><label class="form-check-label" for="t-preshow"><span class="calendar-swatch calendar-event-secondary"></span> Pre-show</label></div></fieldset>
+  <button class="btn btn-sm btn-outline-secondary" type="submit">Apply</button>
+</form></details>
+<div class="calendar" role="region" aria-label="Broadcast calendar, week of November 30">
+  
+<p class="text-end small mb-1"><a href="subscribe.html">Add to your calendar app</a></p>
+<div class="calendar-toolbar">
+  <div class="calendar-toolbar-group">
+    <div class="btn-group" role="group" aria-label="Change period">
+      <a class="btn btn-outline-secondary" href="events-week.html?date=2026-11-23" aria-label="Previous"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></a>
+      <a class="btn btn-outline-secondary" href="events-week.html">Today</a>
+      <a class="btn btn-outline-secondary" href="events-week.html?date=2026-12-07" aria-label="Next"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a>
+    </div>
+  </div>
+  <h2 class="calendar-title">Nov 30 – Dec 6, 2026</h2>
+  <nav class="btn-group" aria-label="Calendar view"><a class="btn btn-outline-primary" href="events-month.html">Month</a><a class="btn btn-outline-primary active" aria-current="page" href="events-week.html">Week</a><a class="btn btn-outline-primary" href="events-day.html">Day</a><a class="btn btn-outline-primary" href="events-agenda.html">Agenda</a></nav>
+</div>
+  <p class="small text-body-secondary mb-2">Times in <strong>Eastern (ET)</strong>. With JavaScript on, they switch to your own time zone. Each service's listing is shown as that service gives it.</p>
+  <div class="calendar-main">
+<div class="calendar-timegrid" style="--bs-calendar-days: 7; --bs-calendar-day-start: 17; --bs-calendar-day-end: 24;" tabindex="0" role="region" aria-label="Week of November 30">
+  <div class="calendar-timegrid-head">
+    <div class="calendar-timegrid-row"><div class="calendar-timegrid-corner">ET</div><div class="calendar-column-header"><span class="calendar-column-weekday">Mon</span><a class="calendar-date" href="events-day.html?date=2026-11-30" aria-label="Monday 30 November">30</a></div><div class="calendar-column-header"><span class="calendar-column-weekday">Tue</span><a class="calendar-date" href="events-day.html?date=2026-12-01" aria-label="Tuesday 1 December">1</a></div><div class="calendar-column-header"><span class="calendar-column-weekday">Wed</span><a class="calendar-date" href="events-day.html?date=2026-12-02" aria-label="Wednesday 2 December">2</a></div><div class="calendar-column-header is-today"><span class="calendar-column-weekday">Thu</span><a class="calendar-date" href="events-day.html?date=2026-12-03" aria-current="date" aria-label="Thursday 3 December">3</a></div><div class="calendar-column-header"><span class="calendar-column-weekday">Fri</span><a class="calendar-date" href="events-day.html?date=2026-12-04" aria-label="Friday 4 December">4</a></div><div class="calendar-column-header"><span class="calendar-column-weekday">Sat</span><a class="calendar-date" href="events-day.html?date=2026-12-05" aria-label="Saturday 5 December">5</a></div><div class="calendar-column-header"><span class="calendar-column-weekday">Sun</span><a class="calendar-date" href="events-day.html?date=2026-12-06" aria-label="Sunday 6 December">6</a></div></div>
+    <div class="calendar-allday"><div class="calendar-allday-label">Time TBA</div><div class="calendar-allday-events"></div></div>
+  </div>
+  <div class="calendar-timegrid-body">
+    <div class="calendar-times" aria-hidden="true"><div class="calendar-time">5 PM</div><div class="calendar-time">6 PM</div><div class="calendar-time">7 PM</div><div class="calendar-time">8 PM</div><div class="calendar-time">9 PM</div><div class="calendar-time">10 PM</div><div class="calendar-time">11 PM</div></div>
+    <div class="calendar-column" role="group" aria-label="Monday 30 November"></div><div class="calendar-column" role="group" aria-label="Tuesday 1 December"></div><div class="calendar-column" role="group" aria-label="Wednesday 2 December"><a href="event-past.html" class="calendar-event calendar-event-navy is-past" style="--bs-calendar-start: 20; --bs-calendar-end: 22.25; --bs-calendar-lane: 0; --bs-calendar-lanes: 2;"><span class="calendar-event-title">AEW Dynamite</span><span class="calendar-event-time"><time datetime="2026-12-03T01:00Z">8:00 PM</time> – <time datetime="2026-12-03T03:15Z">10:15 PM</time></span><span class="calendar-event-meta">TBS to 10:00 PM · HBO Max to 10:15 PM</span></a><a href="event-past.html" class="calendar-event calendar-event-navy is-past" style="--bs-calendar-start: 22; --bs-calendar-end: 23.25; --bs-calendar-lane: 1; --bs-calendar-lanes: 2;"><span class="calendar-event-title">AEW Collision</span><span class="calendar-event-time"><time datetime="2026-12-03T03:00Z">10:00 PM</time> – <time datetime="2026-12-03T04:15Z">11:15 PM</time></span><span class="calendar-event-meta">TBS to 11:00 PM · HBO Max to 11:15 PM</span></a></div><div class="calendar-column is-today" role="group" aria-label="Thursday 3 December"><div class="calendar-now" style="--bs-calendar-start: 18.5;" role="presentation" title="Page rendered at 6:30 PM ET"></div></div><div class="calendar-column" role="group" aria-label="Friday 4 December"></div><div class="calendar-column is-weekend" role="group" aria-label="Saturday 5 December"><a href="event.html" class="calendar-event calendar-event-navy" style="--bs-calendar-start: 20; --bs-calendar-end: 22;"><span class="calendar-event-title">AEW Collision</span><span class="calendar-event-time"><time datetime="2026-12-06T01:00Z">8:00 PM</time> – <time datetime="2026-12-06T03:00Z">10:00 PM</time></span><span class="calendar-event-meta">TNT</span></a></div><div class="calendar-column is-weekend" role="group" aria-label="Sunday 6 December"></div>
+  </div>
+</div></div>
+</div><aside class="ad-wrap" aria-label="Advertisement"><div class="ad-slot"><span class="ad-slot-label">Advertisement</span><span class="ad-slot-size">320×100 phone · 728×90 desktop</span></div></aside><p class="coverage-note mb-0"><span><strong>Covers AEW only</strong> during the public beta. ROH, WWE, TNA and NWA come later.</span><a href="coverage.html">What we cover and from which sources</a></p><div class="mk-note" role="note"><strong>Week.</strong> Each service's listing is its own broadcast. Drawn one chip per service, Wednesday needed three lanes and was unreadable, so services with the same event and start share one chip, drawn to the latest stated end, each service's own end in the meta line (TBS to 10:00 · HBO Max to 10:15). Proposal; see notes Q3. The all-day row is relabelled <em>Time TBA</em>. Hours shown are 5 PM–midnight ET; the server should widen the range when a listing falls outside it (e.g. a UK PPV in the afternoon ET). The red line is when the page was rendered, not a live clock.</div></div>
+</main>
+
+<footer class="bg-navy text-cream mt-5 pt-5 pb-6" data-bs-theme="dark">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <img src="assets/img/ropebreak-banner-compact.svg" alt="RopeBreak.net" height="28" class="mb-3">
+        <p class="small text-body-secondary mb-2">An unofficial fan site. Facts come from the sources we cite; we never act as a source ourselves.</p>
+        <p class="small text-body-secondary mb-0">Promotion names and show titles are used only to identify them.</p>
+      </div>
+      <div class="col-6 col-md-2">
+        <h2 class="h6 text-uppercase ls-wide">Browse</h2>
+        <ul class="list-unstyled small">
+          <li><a href="events-week.html">Calendar</a></li>
+          <li><a href="roster.html">Roster</a></li>
+          <li><a href="titles.html">Titles</a></li>
+          <li><a href="promotion.html">AEW</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <h2 class="h6 text-uppercase ls-wide">Data</h2>
+        <ul class="list-unstyled small">
+          <li><a href="coverage.html">Coverage</a></li>
+          <li><a href="sources.html">How sources work</a></li>
+          <li><a href="subscribe.html">Calendar feeds</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <h2 class="h6 text-uppercase ls-wide">Support</h2>
+        <ul class="list-unstyled small">
+          <li><a href="https://shop.ropebreak.net/">Shop</a></li>
+          <li><a href="#!">Tip jar</a></li>
+          <li><a href="join.html">Membership</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <h2 class="h6 text-uppercase ls-wide">Site</h2>
+        <ul class="list-unstyled small">
+          <li><a href="#!">Privacy policy</a></li>
+          <li><a href="#!">Terms</a></li>
+          <li><a href="#!">Ad disclosures</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+<a class="tip-jar" href="#!" rel="noopener"><span aria-hidden="true">🪙</span>Tip jar</a>
+
+</body>
+</html>
